@@ -1,0 +1,209 @@
+#+PROPERTY: header-args:toml :tangle .files/.config/aerospace/aerospace.toml :mkdirp yes
+
+* AeroSpace
+  Config for the [[https://github.com/nikitabobko/AeroSpace][AeroSpace]] tiling window manager. Every top-level option is listed. Options
+  left at their default are commented out with that default, so the file doubles as a reference.
+
+  - Guide: https://nikitabobko.github.io/AeroSpace/guide
+  - Commands: https://nikitabobko.github.io/AeroSpace/commands
+  - The full upstream default config ships with the app at
+    =/Applications/AeroSpace.app/Contents/Resources/default-config.toml=.
+
+** General
+   #+begin_src toml
+     # Config version 2 is needed for persistent-workspaces. Default: 1
+     config-version = 2
+
+     # Commands to run after AeroSpace starts. Default: []
+     # after-startup-command = []
+
+     # Default: false
+     start-at-login = true
+
+     # Reload the config when the file is saved. After first enabling it, reload once
+     # manually (mod2-r). Default: false
+     auto-reload-config = true
+
+     # Undo macOS "Hide application" (cmd-h) as soon as it happens. Default: false
+     # automatically-unhide-macos-hidden-apps = false
+
+     # Legacy options, still parsed but dropped from the upstream default config:
+     # after-login-command = []  (use start-at-login + after-startup-command)
+     # non-empty-workspaces-root-containers-layout-on-startup = 'smart'
+   #+end_src
+
+** Layout
+   Each workspace is a tree of containers. A container lays its children out as =tiles=
+   (side by side) or as an =accordion= (stacked, with the hidden windows peeking out).
+   #+begin_src toml
+     # tiles | accordion. Default: 'tiles'
+     # default-root-container-layout = 'tiles'
+
+     # horizontal | vertical | auto. auto picks horizontal on wide monitors and
+     # vertical on tall ones. Default: 'auto'
+     # default-root-container-orientation = 'auto'
+
+     # How far hidden windows peek out in an accordion. 0 turns the peek off. Default: 30
+     accordion-padding = 0
+
+     # Normalizations keep the tree tidy. See the guide's "Normalization" section.
+     # Default: true for both
+     # enable-normalization-flatten-containers = true
+     # enable-normalization-opposite-orientation-for-nested-containers = true
+   #+end_src
+
+** Workspaces and Monitors
+   #+begin_src toml
+     # Workspaces that stay alive even when they're empty. Default: []
+     persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+
+     # Pin workspaces to monitors. Monitors can be matched by number, 'main',
+     # 'secondary' or a name pattern. Default: {}
+     # [workspace-to-monitor-force-assignment]
+     # 1 = 'main'
+     # 2 = 'secondary'
+   #+end_src
+
+** Window Rules
+   Each rule runs commands on a newly detected window that matches it. Matching keys
+   include =app-id=, =app-name-regex-substring=, =window-title-regex-substring=,
+   =workspace= and =during-aerospace-startup=. Windows AeroSpace detects as dialogs
+   float without a rule. Default: =[]=
+   #+begin_src toml
+     on-window-detected = [
+         { if = 'test %{app-bundle-id} = com.apple.systempreferences', run = 'layout floating' },
+     ]
+   #+end_src
+
+** Gaps
+   Each value can be a number or a per-monitor list, e.g.
+   =[{ monitor.main = 16 }, { monitor."some-pattern" = 32 }, 24]=, where the last entry is
+   the fallback. Default: =0= for all.
+   #+begin_src toml
+     # Between windows
+     gaps.inner.horizontal = 2
+     gaps.inner.vertical = 2
+
+     # Between windows and the monitor edges
+     gaps.outer.left = 3
+     gaps.outer.right = 3
+     gaps.outer.top = 3
+     gaps.outer.bottom = 3
+   #+end_src
+
+** Mouse and Callbacks
+   #+begin_src toml
+     # Default: false
+     # focus-follows-mouse.enabled = false
+
+     # Runs when the focused monitor changes. The upstream default config warps the
+     # mouse to it ('move-mouse monitor-lazy-center'), so set this explicitly to keep
+     # the mouse still. Default if omitted: []
+     on-focused-monitor-changed = []
+
+     # Runs when the focused window changes. Default: []
+     # on-focus-changed = []
+
+     # Runs when the binding mode changes. Default: []
+     # on-mode-changed = []
+
+     # Shell command (argv list) run when the focused workspace changes, e.g. to
+     # update a status bar. Default: []
+     # exec-on-workspace-change = []
+   #+end_src
+
+** Exec Environment
+   Environment for =exec-and-forget= and =exec-on-workspace-change=.
+   #+begin_src toml
+     # Inherit the environment AeroSpace was launched with. Default: true
+     # exec.inherit-env-vars = true
+
+     # Extra variables. ${VAR} expands to the inherited value. Default: {}
+     # [exec.env-vars]
+     # PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
+   #+end_src
+
+** Key Mapping
+   #+begin_src toml
+     # qwerty | dvorak | colemak. Default: 'qwerty'
+     # key-mapping.preset = 'qwerty'
+
+     # Custom key names for layouts the presets don't cover. Default: {}
+     # [key-mapping.key-notation-to-key-code]
+   #+end_src
+
+** Keybindings
+   mod1 is =cmd-alt-ctrl= (left option, remapped with Karabiner) and mod2 is mod1 + =shift=.
+   Only the =main= mode is used. Other modes can be declared as =[mode.<name>.binding]= and
+   entered with the =mode= command.
+   #+begin_src toml
+     [mode.main.binding]
+
+     # Reload the config
+     cmd-alt-ctrl-shift-r = 'reload-config'
+
+     # [ toggles the container between tiles and accordion, ] flips its orientation
+     cmd-alt-ctrl-leftSquareBracket = 'layout tiles accordion'
+     cmd-alt-ctrl-rightSquareBracket = 'layout horizontal vertical'
+
+     # Resize the focused window. Steps are in points: 75 is about 5% of the built-in
+     # display's width.
+     cmd-alt-ctrl-h = 'resize smart -75'
+     cmd-alt-ctrl-l = 'resize smart +75'
+
+     # Focus the previous / next window in the tree
+     cmd-alt-ctrl-j = 'focus --boundaries-action wrap-around-the-workspace dfs-prev'
+     cmd-alt-ctrl-k = 'focus --boundaries-action wrap-around-the-workspace dfs-next'
+
+     # Focus the first window in the tree
+     cmd-alt-ctrl-i = 'focus --dfs-index 0'
+
+     # Swap with the previous / next window. Focus stays on the moved window.
+     cmd-alt-ctrl-shift-j = 'swap --wrap-around dfs-prev'
+     cmd-alt-ctrl-shift-k = 'swap --wrap-around dfs-next'
+
+     ## Workspaces
+     # macOS's own Ctrl-1..4 switch Spaces, not AeroSpace workspaces.
+     cmd-alt-ctrl-1 = 'workspace 1'
+     cmd-alt-ctrl-2 = 'workspace 2'
+     cmd-alt-ctrl-3 = 'workspace 3'
+     cmd-alt-ctrl-4 = 'workspace 4'
+     cmd-alt-ctrl-5 = 'workspace 5'
+     cmd-alt-ctrl-6 = 'workspace 6'
+     cmd-alt-ctrl-7 = 'workspace 7'
+     cmd-alt-ctrl-8 = 'workspace 8'
+     cmd-alt-ctrl-9 = 'workspace 9'
+     cmd-alt-ctrl-0 = 'workspace 0'
+
+     # Move the focused window to a workspace
+     cmd-alt-ctrl-shift-1 = 'move-node-to-workspace 1'
+     cmd-alt-ctrl-shift-2 = 'move-node-to-workspace 2'
+     cmd-alt-ctrl-shift-3 = 'move-node-to-workspace 3'
+     cmd-alt-ctrl-shift-4 = 'move-node-to-workspace 4'
+     cmd-alt-ctrl-shift-5 = 'move-node-to-workspace 5'
+     cmd-alt-ctrl-shift-6 = 'move-node-to-workspace 6'
+     cmd-alt-ctrl-shift-7 = 'move-node-to-workspace 7'
+     cmd-alt-ctrl-shift-8 = 'move-node-to-workspace 8'
+     cmd-alt-ctrl-shift-9 = 'move-node-to-workspace 9'
+     cmd-alt-ctrl-shift-0 = 'move-node-to-workspace 0'
+
+     ## Window State
+     # Toggle floating / tiling for the focused window
+     cmd-alt-ctrl-f = 'layout floating tiling'
+
+     # Turn AeroSpace off and on. If this key doesn't turn it back on, use the menu
+     # bar icon or `aerospace enable on`.
+     cmd-alt-ctrl-t = 'enable toggle'
+
+     # Reset the workspace's layout tree
+     cmd-alt-ctrl-r = 'flatten-workspace-tree'
+
+     ## Monitors
+     # Monitors are numbered left to right.
+     cmd-alt-ctrl-q = 'focus-monitor 1'
+     cmd-alt-ctrl-w = 'focus-monitor 2'
+
+     # Move the focused window to that monitor and follow it
+     cmd-alt-ctrl-shift-q = 'move-node-to-monitor --focus-follows-window 1'
+     cmd-alt-ctrl-shift-w = 'move-node-to-monitor --focus-follows-window 2'
+   #+end_src

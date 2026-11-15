@@ -1,0 +1,44 @@
+#+PROPERTY: header-args:toml :tangle .files/.config/ghostty/config :mkdirp yes
+
+
+* Ghostty Config
+    #+begin_src toml
+      # getting a blocky cursor instead of the simple dash
+      adjust-cursor-thickness=5000%
+
+      # window-theme = light
+      # The theme pasted above
+      # theme = /Users/marie/pink-bliss-ghost
+
+      # Use a cutesy font 
+      # font-family = Monaspace Radon Var
+
+      background-opacity = 0.80
+      unfocused-split-opacity = 0.85
+      # unfocused-split-fill = ffc0cb
+
+      mouse-hide-while-typing = true
+
+      window-padding-x = 5
+      window-padding-y = 5
+
+      # Emacs keybindings
+      keybind = cmd+x>0=close_surface
+      keybind = cmd+x>2=new_split:up
+      keybind = cmd+x>3=new_split:right
+      keybind = cmd+x>o=goto_split:next
+      keybind = cmd+v=scroll_page_down
+      keybind = alt+v=scroll_page_up
+      keybind = super+y=paste_from_clipboard
+      keybind = alt+w=copy_to_clipboard
+
+
+
+      # keybind = alt+up=scroll_page_lines:-2
+      # keybind = alt+down=scroll_page_lines:2
+
+      # keybind = super+shift+left=previous_tab
+      # keybind = super+shift+right=next_tab
+
+      keybind = super+r=reload_config
+    #+end_src

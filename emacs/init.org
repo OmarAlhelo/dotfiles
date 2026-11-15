@@ -1,0 +1,890 @@
+#+PROPERTY: header-args:emacs-lisp :tangle ../.files/.config/emacs/init.el :mkdirp yes
+
+* Enable Lexical Binding
+  #+begin_src emacs-lisp
+    ;; -*- lexical-binding: t; -*-
+  #+end_src
+
+* Package Management Setup
+  Bootstrapping ~straight.el~
+  #+begin_src emacs-lisp
+    (defvar bootstrap-version)
+    (let ((bootstrap-file
+           (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
+          (bootstrap-version 6))
+      (unless (file-exists-p bootstrap-file)
+        (with-current-buffer
+            (url-retrieve-synchronously
+             "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+             'silent 'inhibit-cookies)
+          (goto-char (point-max))
+          (eval-print-last-sexp)))
+      (load bootstrap-file nil 'nomessage))
+
+    ;; (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+    
+    (straight-use-package 'use-package)
+
+    (setq straight-use-package-by-default t)
+
+    (when init-file-debug
+      (setq use-package-verbose t
+            use-package-expand-minimally nil
+            use-package-compute-statistics t
+            debug-on-error t))
+
+    ;; use-pacakge extentions
+    (use-package use-package-chords
+      :disabled
+      :config (key-chord-mode 1))
+    ;; (use-package use-package-ensure-system-package)
+  #+end_src
+
+* MacOS Tweaks
+  Copy exported environment variables from user's shell
+  #+begin_src emacs-lisp
+    (use-package exec-path-from-shell
+      :if (eq system-type 'darwin)
+      :config
+      (when (memq window-system '(mac ns x neo))
+        (exec-path-from-shell-initialize)))
+  #+end_src
+  
+  Remap Mac keyboard keys for Emacs (I use this on top of *Goku* global keyword remaps)
+  #+begin_src emacs-lisp
+    (when (eq system-type 'darwin)
+      (setq mac-command-modifier 'control)
+      (setq mac-option-modifier  'meta)
+      (setq mac-control-modifier 'super)
+      (setq ns-function-modifier 'hyper)) ;; Fn => Hyper
+  #+end_src
+
+  Use `gls` over the built-in `ls` command
+  #+begin_src emacs-lisp
+    (when (eq system-type 'darwin)
+      (setq dired-use-ls-dired t
+            insert-directory-program "/opt/homebrew/bin/gls"
+            dired-listing-switches "-aBhl --group-directories-first"))
+  #+end_src
+
+* No Littering
+  Use no-littering to automatically set common paths to the new ~user-emacs-directory~ and customize a few Emacs variables
+  #+begin_src emacs-lisp
+    (use-package no-littering
+      :custom
+      (auto-save-file-name-transforms `((".*" ,(no-littering-expand-var-file-name "auto-save/") t)))
+      (custom-file (no-littering-expand-etc-file-name "custom.el"))
+      (make-backup-files nil)
+      (create-lockfiles nil)
+      :init
+      ;; Load external customizations
+      (load custom-file 'noerror))
+  #+end_src
+
+* Emacs Performance Tuning
+  Garbage Collection threshold & Process I/O buffer size
+  _NOTE_: /LSP mode performance significantly depends on those settings/
+  #+begin_src emacs-lisp
+    (setq gc-cons-threshold (* 100 1024 1024))     ;; 100MB (default 800KB)
+    (setq gc-cons-percentage 0.2)
+    (setq read-process-output-max (* 1 1024 1024)) ;; 1MB (default 4KB)
+  #+end_src
+
+  
+* Text Editing Config
+** Basic Config
+   #+begin_src emacs-lisp
+     (use-package emacs
+       :straight (:type built-in)
+       :custom
+       (tab-width 8)          ;; [Buffer Local]
+       (indent-tabs-mode nil) ;; Disable <tab> inserts
+       (truncate-lines t)     ;; Don't wrap lines by default [Buffer Local]
+       :init
+       ;; Coding system
+       (prefer-coding-system 'utf-8)
+       (setq locale-coding-system 'utf-8)
+       (set-selection-coding-system 'utf-8)
+       (delete-selection-mode t)          ;; Overwrite region
+       (normal-erase-is-backspace-mode t) ;; Fix Backspace (in case Emacs detects it as Delete)
+       (global-auto-revert-mode t)        ;; Revert the buffer if its file changes
+       (setq auto-revert-verbose nil)     ;; Don't show message when a bufer reverts
+       (define-prefix-command 'help-map)
+       :bind
+       ("<f5>" . revert-buffer)
+       ("<escape>" . keyboard-escape-quit)
+       ("C-;"  . delete-backward-char) ;; Todo : change to an xmodmap config
+       ;; ("C-h"  . help-map) ;; Todo : change to an xmodmap config
+       ("C-z"  . nil))
+   #+end_src
+** Advanced Config
+   #+begin_src emacs-lisp
+     ;; Better dwim for comments
+     (use-package evil-nerd-commenter
+       :bind ("M-;" . evilnc-comment-or-uncomment-lines))
+
+     ;; expand region leave treesitter
+     (use-package expreg
+       :bind (("M-o" . expreg-expand)
+              ("M-i" . expreg-contract)))
+
+     (use-package move-dup
+       :bind
+       ("M-p"   . move-dup-move-lines-up)
+       ("M-n"   . move-dup-move-lines-down)
+       ("C-M-p" . move-dup-duplicate-up)
+       ("C-M-n" . move-dup-duplicate-down))
+
+
+     ;; With no region, creates a new cursor
+     (use-package multiple-cursors
+       :bind
+       (("C-M-o" . mc/mark-next-like-this)
+        ("C-M-i" . mc/mark-previous-like-this)
+        ("C-M-S-o" . mc/unmark-next-like-this)
+        ("C-M-S-i" . mc/unmark-previous-like-this)
+        :map mc/keymap ("<return>" . nil))) ;; allow RETURN edits
+
+     (use-package zop-to-char
+       :bind ("M-z" . zop-to-char))
+
+     (use-package string-inflection
+       :bind ("H-i" . string-inflection-all-cycle))
+   #+end_src
+** Movement & Navigation
+   #+begin_src emacs-lisp
+     (use-package avy
+       :bind
+       (:map goto-map ;; M-g
+             ("c" . avy-goto-char)
+             ("w" . avy-goto-word-1)
+             ("M-g" . avy-goto-line)))
+   #+end_src
+** Search & Replace
+   #+begin_src emacs-lisp
+     (use-package wgrep)
+   #+end_src
+
+* Appearance
+** Basic UI/UX
+   #+begin_src emacs-lisp
+     (use-package emacs
+       :straight (:type built-in)       
+       :custom
+       (visible-bell t)
+       (inhibit-startup-message t) ;; Skip welcome buffer
+       (use-dialog-box nil) ;; Disable dialog boxes since they weren't working in Mac OSX
+       ;; Skip warning on images/videos
+       (large-file-warning-threshold nil)
+       ;; Keyboard Scrolling
+       ;; (scroll-step 1) ;; keyboard scroll one line at a time
+       ;; (scroll-margin 3)                   ;; Starts scrolling 3 lines before the cursor hits the edge
+       (scroll-conservatively 1000)        ;; Effectively disables automatic cursor centering when scrolling
+       (scroll-preserve-screen-position t) ;; C/M-v will return the cursor to the previous scrolling position.
+       ;; ;; Mouse Scrolling
+       (mouse-wheel-flip-direction 't)
+       (mouse-wheel-follow-mouse 't)
+       (mouse-wheel-tilt-scroll 't)
+       ;; (mouse-wheel-scroll-amount-horizontal 1)
+       ;; (mouse-wheel-scroll-amount '(1 ((shift) . 1) ((control) . nil))) ; Scroll 1 line at a time
+       ;; (mouse-wheel-progressive-speed nil) ;; don't accelerate scrolling
+       ;; (mouse-wheel-inhibit-click-time 0.0) ; Keep scrolling highly responsive
+       ;; Make vertically split a default
+       (split-height-threshold nil)
+       (split-width-threshold 0)
+       ;; Smooth scrolling lags if Emacs calculates complex display elements mid-scroll
+       (fast-but-imprecise-scrolling t)
+       ;; repeate mode
+       (repeat-exit-key (kbd "C-g"))
+       :init
+       (setq redisplay-skip-fontification-on-input t) ;; for performace
+       (pixel-scroll-precision-mode 1)
+       (fset 'yes-or-no-p 'y-or-n-p)
+       (scroll-bar-mode 0)
+       (tool-bar-mode 0)
+       (tooltip-mode 0)
+       (menu-bar-mode 1)
+       (repeat-mode t)
+       (set-fringe-mode 10)
+       (global-hl-line-mode 1))
+
+
+     ;; =============================================================================
+     ;; MODERN SMOOTH SCROLLING CONFIGURATION
+     ;; =============================================================================
+
+     ;; 1. PRECISION PIXEL SCROLLING (Emacs 29+)
+
+     ;; 2. MOUSE & TRACKPAD FINE-TUNING
+     ;; Makes the mouse wheel scroll smoothly instead of jumping by chunks
+                     
+
+     ;; 3. CURSOR MOVEMENT & JUMP PREVENTION
+     ;; Forces Emacs to scroll line-by-line when the cursor hits the screen edges
+     (setq scroll-step 1)
+     (setq scroll-conservatively 10000)
+
+
+     ;; 4. BUFFER CENTER STRATEGY
+     ;; Prevents aggressive half-page recentering jumps on keystrokes
+     (setq scroll-preserve-screen-position t)
+     (setq auto-window-vscroll nil)
+
+     ;; 5. PERFORMANCE OPTIMIZATIONS FOR LARGE FILES
+
+
+     ;; =============================================================================
+   #+end_src
+** Fonts
+   #+begin_src emacs-lisp
+     ;; RecMonoLinear Nerd Font
+     ;; RecMonoSmCasual Nerd Font
+     ;; (set-face-attribute 'default nil :font "CaskaydiaCove Nerd Font" :height 150)
+     ;; (set-face-attribute 'default nil :font "FiraCode Nerd Font" :height 145)
+     ;; (set-face-attribute 'default nil :font "RecMonoLinear Nerd Font" :height 145)
+     ;; (set-face-attribute 'default nil :font "UbuntuMono Nerd Font" :height 170)
+     (set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 150)
+     (set-face-attribute 'fixed-pitch nil :font "JetBrainsMono Nerd Font" :height 1.0)
+     (set-face-attribute 'variable-pitch nil :font "JetBrainsMono Nerd Font" :height 1.0)
+     (use-package nerd-icons)
+     (use-package all-the-icons)
+
+     ;; :custom
+     ;; ;; This's default and is recommendend. To install the font, (M-x nerd-icons-install-fonts)
+     ;; (nerd-icons-font-family "Symbols Nerd Font Mono")) ;;
+   #+end_src
+** Themes
+   #+begin_src emacs-lisp
+     ;; (use-package doom-themes
+     ;;   :disabled
+     ;;   :custom
+     ;;   (doom-themes-treemacs-theme "doom-colors") ; use "doom-atom" for minimal icon theme
+     ;;   :config
+     ;;   (load-theme 'doom-snazzy t) ;; doom-snazzy, doom-vibrant, doom-palenight
+     ;;   ;; (doom-themes-visual-bell-config) ;; Enable flashing mode-line on errors
+     ;;   ;; (doom-themes-treemacs-config)
+     ;;   (doom-themes-org-config) ;; Corrects (and improves) org-mode's native fontification.
+     ;;   )
+
+     (use-package catppuccin-theme
+       :custom
+       (catppuccin-flavor 'frappe) ;; frappe, latte, macchiato, mocha (cal catppuccin-reload after change)
+       :config
+       (load-theme 'catppuccin t))
+
+
+     (add-to-list 'default-frame-alist '(undecorated-round . t))
+     (set-frame-parameter nil 'alpha-background 0.7)
+     (set-frame-parameter nil 'ns-background-blur 10)
+     (set-frame-parameter nil 'ns-alpha-elements '(ns-alpha-all))
+
+     ;; (use-package ef-themes
+     ;;   :disabled
+     ;;   :config
+     ;;   (load-theme 'ef-night t))
+
+     ;; (use-package kaolin-themes
+     ;;   :disabled
+     ;;   :config
+     ;;   ;; (kaolin-treemacs-theme)
+     ;;   (load-theme 'kaolin-temple t)
+     ;;   )
+   #+end_src
+** Modeline
+   #+begin_src emacs-lisp
+     (use-package lambda-line
+       :straight (:type git :host github :repo "lambda-emacs/lambda-line") 
+       :custom
+       (lambda-line-icon-time t) ;; requires ClockFace font (see below)
+       (lambda-line-clockface-update-fontset "ClockFaceRect") ;; set clock icon
+       (lambda-line-position 'bottom) ;; Set position of status-line 
+       (lambda-line-abbrev t) ;; abbreviate major modes
+       (lambda-line-hspace "  ")  ;; add some cushion
+       (lambda-line-prefix t) ;; use a prefix symbol
+       (lambda-line-prefix-padding nil) ;; no extra space for prefix 
+       (lambda-line-status-invert nil)  ;; no invert colors
+       (lambda-line-gui-ro-symbol  " 󰿨") ;; symbols
+       (lambda-line-gui-mod-symbol " 󰌺")
+       (lambda-line-gui-rw-symbol  " 󰌹")
+       (lambda-line-space-top 0)  ;; padding on top and bottom of line
+       (lambda-line-vc-symbol "  ")
+       (lambda-line-space-bottom 0)
+       (lambda-line-symbol-position 0) ;; adjust the vertical placement of symbol
+       :custom-face
+       ;; (lambda-line ((t (:inherit mode-line :font "FontAwesome"))))
+       (lambda-line ((t (:inherit mode-line))))
+       :config
+       ;; activate lambda-line 
+       (lambda-line-mode))
+   #+end_src
+** Doc Pages
+   #+begin_src emacs-lisp
+     (use-package helpful
+       :bind
+       ("C-h f" . helpful-callable)
+       ("C-h F" . helpful-function)
+       ("C-h x" . helpful-command)
+       ("C-h v" . helpful-variable)
+       ("C-h k" . helpful-key)
+       ("C-h ." . helpful-at-point))
+
+     (use-package info-colors
+       :hook
+       (Info-selection . info-colors-fontify-node)
+       (Info-mode . variable-pitch-mode))
+   #+end_src
+
+* Terminal
+** Ghostel
+   #+begin_src emacs-lisp 
+     (use-package ghostel
+       :straight (:host github :repo "dakra/ghostel")
+       :bind
+       (:map project-prefix-map
+             ("t" . ghostel-project)))
+   #+end_src
+
+* File Management
+** Dired
+   #+begin_src emacs-lisp
+     (use-package dired
+       :straight (:type built-in)
+       :custom
+       (dired-dwim-target t)                        ;; Copy/rename to the other visible dired window
+       (dired-kill-when-opening-new-dired-buffer t) ;; Don't pile up a buffer per directory
+       (dired-auto-revert-buffer t)                 ;; Refresh when revisiting
+       (dired-recursive-copies 'always)
+       (dired-recursive-deletes 'top)               ;; Ask once per top-level directory
+       (delete-by-moving-to-trash t)                ;; Deleted files go to the macOS Trash
+       (trash-directory "~/.Trash"))
+   #+end_src
+
+** Icons
+   #+begin_src emacs-lisp
+     (use-package nerd-icons-dired
+       :hook (dired-mode . nerd-icons-dired-mode))
+   #+end_src
+** Subtree
+   Expand directories inline instead of opening a new buffer
+   #+begin_src emacs-lisp
+     (use-package dired-subtree
+       :after dired
+       :custom
+       (dired-subtree-use-backgrounds nil)
+       :bind
+       (:map dired-mode-map
+             ("<tab>" . dired-subtree-toggle)
+             ("<backtab>" . dired-subtree-cycle)))
+   #+end_src
+** Ranger
+   Copy files from several places into a clipboard ring, then paste or move them elsewhere
+   #+begin_src emacs-lisp
+     (use-package dired-ranger
+       :after dired
+       :bind
+       (:map dired-mode-map
+             ("W" . dired-ranger-copy)
+             ("X" . dired-ranger-move)
+             ("Y" . dired-ranger-paste)))
+   #+end_src
+
+* Version Control
+** Magit
+  #+begin_src emacs-lisp    
+    (use-package magit
+      :ensure t
+      :bind (("C-x g"   . magit-status)
+             ("C-x M-g" . magit-dispatch)
+             ("C-c f g" . magit-file-dispatch))
+      :custom
+      ;; homebrew git is faster than /usr/bin/git
+      (magit-git-executable "/opt/homebrew/bin/git")      
+      ;; (magit-disabled-section-inserters '(magit-insert-unpushed-to-upstream-or-recent
+      ;;                                     magit-insert-unpulled-from-upstream
+      ;;                                     magit-insert-unpushed-to-pushremote
+      ;;                                     magit-insert-unpulled-from-pushremote
+      ;;                                     magit-insert-tags-header))
+      ;; Display magit status buffer in full screen or dedicated window
+      (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
+      
+      ;; Save modified file buffers before opening magit without prompting
+      (magit-save-repository-buffers 'dontask)
+      
+      ;; Highlight commit summary when it exceeds 50 characters
+      (git-commit-summary-max-length 50)
+      
+      ;; Automatically turn on auto-fill (line wrapping) for commit messages
+      (git-commit-style-convention-checks '(summary-max-length overlong-summary-line)))
+
+    ;; :config
+    ;; ;; Optional: automatically refresh status buffer on file save
+    ;; (add-hook 'after-save-hook 'magit-after-save-refresh-status t))
+
+    ;; (use-package transient-posframe
+    ;;   :custom
+    ;;   (transient-posframe-parameters '((left-fringe . 8) (right-fringe . 8)))
+    ;;   :config
+    ;;   (transient-posframe-mode))
+  #+end_src
+
+  #+RESULTS:
+  : magit-file-dispatch
+
+** Project
+   #+begin_src emacs-lisp
+     (use-package project
+       :straight (:type built-in))
+   #+end_src   
+** Forge
+   #+begin_src emacs-lisp
+     (use-package forge
+       :after magit
+       :bind
+       ("C-c g b" . forge-browse-remote)
+       ("C-c g w" . forge-copy-url-at-point-as-kill))
+   #+end_src   
+   
+** Git Timemachine
+   #+begin_src emacs-lisp
+     (use-package git-timemachine)
+   #+end_src
+** Difft
+   #+begin_src emacs-lisp
+     ;; too slow
+     ;; (use-package magit-difftastic
+     ;;   :straight (:host github :repo "rschmukler/magit-difftastic")
+     ;;   :after magit
+     ;;   :config
+     ;;   (magit-difftastic-mode +1))
+   #+end_src
+
+** COMMENT Remote Serve Integration
+   #+begin_src emacs-lisp
+     (use-package browse-at-remote
+       :straight (browse-at-remote
+                  :type git
+                  :host github
+                  :repo "rmuslimov/browse-at-remote"
+                  :fork (:host github :repo "akirak/browse-at-remote"))
+       :bind
+       ("C-c g k" . browse-at-remote-kill)
+       ("C-c g g" . browse-at-remote))
+     ;; (use-package code-review) TODO :: pin (package! closql :pin "0a7226331ff1f96142199915c0ac7940bac4afdd")
+   #+end_src
+   
+* Programming
+  #+begin_src emacs-lisp
+    (use-package prog-mode
+      :straight (:type built-in)
+      :hook
+      (prog-mode . display-line-numbers-mode)
+      (prog-mode . column-number-mode)    ;; Display column number in the modeline
+      (prog-mode . electric-pair-mode)
+      ;; (prog-mode . flyspell-prog-mode)
+      ;; (prog-mode . hs-minor-mode)
+      ;; (prog-mode . superword-mode)
+      ;; (prog-mode . subword-mode)
+      (prog-mode . show-paren-mode))
+
+    (use-package conf-mode
+      :straight (:type built-in)
+      :hook
+      (conf-mode . display-line-numbers-mode)
+      (conf-mode . column-number-mode)    ;; Display column number in the modeline
+      (conf-mode . electric-pair-mode)
+      (conf-mode . show-paren-mode))
+
+    (use-package rainbow-delimiters
+      :hook
+      (prog-mode . rainbow-delimiters-mode)
+      (conf-mode . rainbow-delimiters-mode))
+  #+end_src
+** Eglot
+   #+begin_src emacs-lisp
+     (use-package eglot
+       :preface
+       (defun kav/eglot-format-buffer-safe ()
+          "Format with eglot, but never block saving if the server is unavailable."
+          (when (eglot-managed-p)
+            (condition-case err
+                (eglot-format)
+              (error (message "eglot-format skipped: %s" (error-message-string err))))))
+       (defun kav/eglot-format-on-save ()
+          (add-hook 'before-save-hook #'kav/eglot-format-buffer-safe nil t))
+       :custom
+       (eglot-autoshutdown t)
+       ;; (eglot-confirm-server-initiated-edits nil)
+       :bind
+       (:map eglot-mode-map
+             ("C-c l a" . eglot-code-actions)
+             ("C-c l r" . eglot-rename))
+       :config
+       (add-to-list 'eglot-server-programs '((python-mode python-ts-mode) . ("ty" "server")))
+       (fset #'jsonrpc--log-event #'ignore))
+
+     (use-package consult-eglot
+       :straight (:host github :repo "mohkale/consult-eglot")
+       :after eglot
+       :bind
+       ("M-g ?" . consult-eglot-symbols)
+       :commands (consult-eglot-symbols))
+   #+end_src   
+** Treesitter
+   #+begin_src emacs-lisp
+     (use-package treesit-auto
+       :custom
+       (treesit-auto-install 'prompt)       
+       (treesit-font-lock-level '((go-ts-mode . 4) (python-ts-mode . 4) (t . 3)))
+       :config     
+       (defvar jf/treesit-lang-cache
+         (make-hash-table :test 'equal)
+         "Cache the expensive computation of treesit language availability")
+
+       (defun jf/treesit-language-available-p (fn lang &rest rest)
+         "Caching around the CPU expensive `treesit-language-available-p'."
+         ;; I did some profiling of `treesit-language-available-p', and found
+         ;; that when moving around via consult (and therefore preview) this
+         ;; function was contributing to 75% of the CPU time.  And it was run
+         ;; each time.
+         (let ((cached-value
+                (gethash lang jf/treesit-lang-cache 'miss)))
+           (if (eq 'miss cached-value)
+               (let ((value
+                      (apply fn lang rest)))
+                 (puthash lang value jf/treesit-lang-cache)
+                 value)
+             cached-value)))
+       (advice-add #'treesit-language-available-p :around #'jf/treesit-language-available-p)
+       (treesit-auto-add-to-auto-mode-alist 'all)
+       (global-treesit-auto-mode))
+
+   #+end_src
+
+** Languages   
+*** Nushell
+    #+begin_src emacs-lisp
+      (use-package nushell-ts-mode
+        :hook ((nu-ts-mode . eglot-ensure)))
+    #+end_src
+*** Go
+    #+begin_src emacs-lisp
+      (use-package go-ts-mode        
+        :hook ((go-ts-mode . eglot-ensure)
+               (go-ts-mode . kav/eglot-format-on-save)))
+    #+end_src
+*** Python
+    #+begin_src emacs-lisp
+      (use-package auto-virtualenv
+        :straight (auto-virtualenv
+                   :type git
+                   :host github
+                   :repo "marcwebbie/auto-virtualenv"
+                   :fork (:host github :repo "linj-fork/auto-virtualenv")) ;; Fix build bug
+        :custom
+        (auto-virtualenv-verbose t)
+        (auto-virtualenv-reload-lsp t)
+        :config
+        (auto-virtualenv-setup))
+
+      (use-package python-ts-mode
+        :straight (:type built-in)
+        :mode "\\.py\\'"
+        :preface
+        (defun kav/ruff-format-buffer-safe ()
+          "Format with ruff, but never block saving if it fails."
+          (let ((output (generate-new-buffer " *ruff-format*"))
+                (coding-system-for-read 'utf-8)
+                (coding-system-for-write 'utf-8))
+            (unwind-protect
+                (condition-case err
+                    (if (zerop (call-process-region nil nil "ruff" nil (list output nil) nil
+                                                    "format" "--stdin-filename" buffer-file-name "-"))
+                        (replace-region-contents (point-min) (point-max) output)
+                      (message "ruff format skipped: ruff exited with an error"))
+                  (error (message "ruff format skipped: %s" (error-message-string err))))
+              (kill-buffer output))))
+        (defun kav/ruff-format-on-save ()
+          (add-hook 'before-save-hook #'kav/ruff-format-buffer-safe nil t))
+        :hook ((python-ts-mode . eglot-ensure)
+               (python-ts-mode . kav/ruff-format-on-save)))
+    #+end_src
+
+* Completion System
+** Vertico
+   #+begin_src emacs-lisp
+     (use-package vertico
+       :straight (:files (:defaults "extensions/*")) ;; load all extensions
+       :bind (:map vertico-map
+                   ("<backspace>" . vertico-directory-delete-char)
+                   ("C-<backspace>" . vertico-directory-delete-word)
+                   ("M-q" . vertico-quick-insert)
+                   ("C-q" . vertico-quick-exit)
+                   ("RET" . vertico-directory-enter))
+       :custom
+       (vertico-cycle t)
+       (read-file-name-completion-ignore-case t)
+       (read-buffer-completion-ignore-case t)
+       :config
+       (vertico-mode))
+
+     (use-package vertico-posframe
+       :custom
+       (vertico-posframe-parameters '((left-fringe . 8) (right-fringe . 8)))
+       :config
+       ;; (vertico-posframe-mode -1)
+       ;; Disable posframe for consult-line
+       (setq vertico-multiform-commands
+             '((consult-line (:not posframe))
+               (xref-find-references (:not posframe))
+               (consult-eglot-symbols (:not posframe))
+               (consult-ripgrep (:not posframe))
+               (t posframe)))
+       (vertico-multiform-mode))
+   #+end_src
+** Orderless
+   #+begin_src emacs-lisp
+     (use-package orderless
+       :custom (completion-styles '(orderless))
+       (orderless-matching-styles '(orderless-literal
+                                    orderless-prefixes
+                                    orderless-initialism
+                                    orderless-regexp)))
+   #+end_src
+** Consult
+   #+begin_src emacs-lisp
+     (use-package consult
+       ;; :after projectile
+       ;; :ensure-system-package
+       ;; (rg . ripgrep)
+       ;; Replace bindings. Lazily loaded due by `use-package'.
+       :bind ;; C-c bindings (mode-specific-map)
+       ("C-c h" . consult-history)
+       ("C-c m" . consult-mode-command)
+       ("C-c b" . consult-bookmark)
+       ("C-c k" . consult-kmacro)
+       ;; C-x bindings (ctl-x-map)
+       ("C-x M-:" . consult-complex-command)     ;; orig. repeat-complex-command
+       ("C-x b" . consult-buffer)                ;; orig. switch-to-buffer
+       ("C-x 4 b" . consult-buffer-other-window) ;; orig. switch-to-buffer-other-window
+       ("C-x 5 b" . consult-buffer-other-frame)  ;; orig. switch-to-buffer-other-frame
+       ;; Custom M-# bindings for fast register access
+       ;; ("M-#" . consult-register-load)
+       ;; ("M-'" . consult-register-store)          ;; orig. abbrev-prefix-mark (unrelated)
+       ;; ("C-M-#" . consult-register)
+       ;; Other custom bindings
+       ("M-y" . consult-yank-pop)                ;; orig. yank-pop
+       ("<help> a" . consult-apropos)            ;; orig. apropos-command
+       ;; M-g bindings (goto-map)
+       ("M-g a" . consult-org-agenda)
+       ("M-g e" . consult-compile-error)
+       ("M-g f" . consult-flymake)               ;; Alternative: consult-flycheck
+       ("M-g g" . consult-goto-line)             ;; orig. goto-line
+       ("M-g o" . consult-outline)               ;; Alternative: consult-org-heading
+       ("M-g m" . consult-mark)
+       ("M-g k" . consult-global-mark)
+       ("M-g i" . consult-imenu)
+       ("M-g I" . consult-imenu-multi)
+       ;; M-s bindings (search-map)
+       ("M-s f" . consult-find)
+       ("M-s F" . consult-locate)
+       ("M-s g" . consult-grep)
+       ("M-s G" . consult-git-grep)
+       ("M-s r" . consult-ripgrep)
+       ("M-s l" . consult-line)
+       ("M-s L" . consult-line-multi)
+       ("M-s m" . consult-multi-occur)
+       ("M-s k" . consult-keep-lines)
+       ("M-s u" . consult-focus-lines)
+       ;; Isearch integration
+       ;; ("M-s e" . consult-isearch)
+       ;; :map isearch-mode-map
+       ;; ("M-e" . consult-isearch)                 ;; orig. isearch-edit-string
+       ;; ("M-s e" . consult-isearch)               ;; orig. isearch-edit-string
+       ;; ("M-s l" . consult-line)                  ;; needed by consult-line to detect isearch
+       ;; ("M-s L" . consult-line-multi))           ;; needed by consult-line to detect isearch
+
+       :custom
+       ;; Ignore case on buffer and file names
+       (read-file-name-completion-ignore-case t)
+       (read-buffer-completion-ignore-case t)
+       (xref-show-xrefs-function #'consult-xref)
+       (xref-show-definitions-function #'consult-xref)
+
+       :config
+       (setq completion-in-region-function #'consult-completion-in-region)
+       (setq consult-project-root-function #'projectile-project-root)
+
+       (recentf-mode) ;; keep history of recent closed files
+       (add-to-list 'recentf-exclude no-littering-var-directory)
+       (add-to-list 'recentf-exclude no-littering-etc-directory)
+
+       (consult-customize
+        consult-buffer
+        consult-ripgrep consult-git-grep consult-grep consult-man
+        consult-bookmark consult-recent-file consult-xref
+        consult-source-bookmark consult-source-file-register
+        consult-source-recent-file
+        consult-source-project-recent-file
+        consult-source-project-buffer
+        consult-source-project-root
+        :preview-key "M-.")
+
+       (require 'ghostel)
+
+       (defvar my-consult-source-ghostel
+         `( :name     "Terminal"
+            :narrow   ?t
+            :category buffer
+            :face     consult-buffer
+            :history  buffer-name-history
+            :state    ,#'consult--buffer-state
+            :enabled  ,(lambda () consult-project-function)
+            :items    ,(lambda () (consult--buffer-query :sort 'visibility
+                                                         :buffer-list #'ghostel--all-buffers
+                                                         :as #'consult--buffer-pair)))
+         "Consult source for ghostel terminal buffers.")
+
+       (defvar my-consult-source-project-ghostel
+         `( :name     "Project Terminal"
+            :narrow   ?t
+            :category buffer
+            :face     consult-buffer
+            :history  buffer-name-history
+            :state    ,#'consult--buffer-state
+            :enabled  ,(lambda () consult-project-function)
+            :items    ,(lambda () (consult--buffer-query :sort 'visibility
+                                                         :buffer-list #'ghostel--project-buffers
+                                                         :as #'consult--buffer-pair)))
+         "Consult source for project ghostel terminal buffers.")
+
+       (defun my-consult--active-project-roots ()
+         "Collect unique active project roots in MRU order, with current project rotated to the end."
+         (let (roots)
+           (dolist (buf (buffer-list))
+             (with-current-buffer buf
+               (when-let* ((proj (project-current))
+                           (root (project-root proj)))
+                 ;; Convert the directory path to an abbreviated format (~/) for cleaner display
+                 (cl-pushnew (abbreviate-file-name root) roots :test #'string=))))
+           (setq roots (nreverse roots))
+           (if (project-current)
+               (append (cdr roots) (list (car roots)))
+             roots)))
+
+       (defvar my-consult-source-project
+         `(:name     "Active Projects"
+                     :narrow   ((?P . "Project") (?w . "Project"))
+                     :category file
+                     :face     consult-file
+                     :history  file-name-history
+                     :items    ,#'my-consult--active-project-roots
+                     :action   ,(lambda (root)
+                                  (let ((default-directory (expand-file-name root)))
+                                    (consult-buffer '(consult-source-project-buffer
+                                                      my-consult-source-project-ghostel
+                                                      consult-source-project-recent-file)))))
+         "Consult source for project roots of active buffers.")
+       (add-to-list 'consult-buffer-sources 'my-consult-source-ghostel 'append)
+       (add-to-list 'consult-buffer-sources 'my-consult-source-project 'append))
+   #+end_src
+
+** Marginalia + Nerd icons
+   #+begin_src emacs-lisp
+     (use-package marginalia
+       :custom
+       (marginalia-align 'right)
+       :config
+       (marginalia-mode))
+
+     (use-package nerd-icons-completion
+       :after marginalia
+       :hook (marginalia-mode . nerd-icons-completion-marginalia-setup)
+       :init
+       ;; Enable/Disable with marginalia
+       (nerd-icons-completion-marginalia-setup))
+   #+end_src
+** Embark
+   #+begin_src emacs-lisp
+     (use-package embark
+       :bind
+       (("C-." . embark-act)         ;; pick some comfortable binding
+        ("C-;" . embark-dwim)        ;; good alternative: M-.
+        ;; ("C-e" . embark-export)       
+        ("C-h B" . embark-bindings)) ;; alternative for `describe-bindings'
+
+       :init
+
+       ;; Optionally replace the key help with a completing-read interface
+       (setq prefix-help-command #'embark-prefix-help-command)
+
+       ;; Show the Embark target at point via Eldoc. You may adjust the
+       ;; Eldoc strategy, if you want to see the documentation from
+       ;; multiple providers. Beware that using this can be a little
+       ;; jarring since the message shown in the minibuffer can be more
+       ;; than one line, causing the modeline to move up and down:
+
+       ;; (add-hook 'eldoc-documentation-functions #'embark-eldoc-first-target)
+       ;; (setq eldoc-documentation-strategy #'eldoc-documentation-compose-eagerly)
+
+       :config
+
+       ;; Hide the mode line of the Embark live/completions buffers
+       (add-to-list 'display-buffer-alist
+                    '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
+                      nil
+                      (window-parameters (mode-line-format . none)))))
+
+     ;; Consult users will also want the embark-consult package.
+     (use-package embark-consult
+       :hook
+       (embark-collect-mode . consult-preview-at-point-mode))
+   #+end_src
+
+   #+RESULTS:
+   | embark-consult--upgrade-markers | consult-preview-at-point-mode |
+** Save History
+   Save the minibuffer history (invoked commands) between sessions
+   #+begin_src emacs-lisp
+     (use-package savehist
+       :custom (history-length 30)
+       :config (savehist-mode 1))
+   #+end_src
+** Which Key
+   #+begin_src emacs-lisp
+     (use-package which-key
+       :defer 3
+       :diminish which-key-mode
+       :custom (which-key-idle-delay 4)
+       :config (which-key-mode))
+     
+     (use-package which-key-posframe
+       :custom
+       (which-key-posframe-parameters  '((left-fringe . 8) (right-fringe . 8)))
+       :config
+       (which-key-posframe-mode))  
+   #+end_src
+** Corfu
+   #+begin_src emacs-lisp
+     (use-package corfu
+       :custom
+       (corfu-auto t)
+       (corfu-cycle t)
+       :init
+       (global-corfu-mode))
+
+     (use-package nerd-icons-corfu
+       :init
+       (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
+   #+end_src
+* AI Agents
+** Claude
+   #+begin_src emacs-lisp
+     (use-package claude-code-ide
+       :straight (:type git :host github :repo "manzaltu/claude-code-ide.el")
+       :bind ("C-x l" . claude-code-ide)
+       :bind ("C-x C-l" . claude-code-ide-menu)
+       :custom
+       (claude-code-ide-terminal-backend 'ghostel))
+       ;; :config
+       ;; (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
+   #+end_src

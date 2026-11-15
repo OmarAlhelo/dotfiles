@@ -1,0 +1,12 @@
+#+PROPERTY: header-args:yaml-ts :tangle ../../.files/.config/emacs-plus/build.yml :mkdirp yes
+
+
+* Build Config
+  #+begin_src yaml-ts
+    # Example build.yml
+    icon: dragon-plus
+    patches:
+      - frame-transparency
+    inject_path: true
+  #+end_src
+  

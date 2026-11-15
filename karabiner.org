@@ -1,0 +1,106 @@
+#+PROPERTY: header-args:clojure :tangle .files/.config/karabiner.edn :mkdirp yes
+
+* Karabiner Confige (Using Goku)
+  [[https://github.com/yqrashawn/GokuRakuJoudo][Goku]] is a tool that lets you manage your Karabiner configuration with ease.
+  #+begin_src clojure
+    {
+     :profiles { :goku { :default true } }
+     :devices { :k3 [{:vendor_id 13364 :product_id 2609}] }
+     :applications { :ex [
+                          "^org\\.gnu\\.Emacs$"
+                          "^org\\.neomacs$"
+                          "^com\\.jetbrains\\.pycharm$"
+                          "^com\\.mitchellh\\.ghostty$"
+                          "^com\\.todesktop\\.230313mzl4w4u92$"
+                          "^dev.zed.Zed$"
+                          ;; "^org\\.alacritty$"
+                          ;; "^com\\.microsoft\\.VSCode$"
+                          ]
+                    :cursor [
+                          "^com\\.todesktop\\.230313mzl4w4u92$"
+                          "^dev.zed.Zed$"
+                    ]
+                    }
+     :main [
+            {:des "Basic Remaps"
+             :rules [[:##caps_lock              :return_or_enter]
+
+                     [:##left_command           :left_option]
+                     [:##left_option            :!COleft_control]
+                     ;; [:##left_control           :!TOleft_command        ]
+                     [:##right_option           :left_command]
+                     [:##right_command          :right_option]
+                     [:slash                    {:key :fn :lazy true} nil {:alone :slash}]
+
+                     [:!COTtab                  :!Ctab]
+
+                     
+
+                     [:condi :k3]
+                     [:##grave_accent_and_tilde :##non_us_backslash]
+                     [:##non_us_backslash       :left_command       :!cursor]
+                     [:##non_us_backslash       :left_control       :cursor]
+
+                     [:condi :!k3]
+                     ;; [:##non_us_backslash :##grave_accent_and_tilde]
+                     [:##grave_accent_and_tilde :left_command      :!cursor]
+                     [:##grave_accent_and_tilde :left_control      :cursor]
+                     ;; [:##non_us_backslash       :left_command :k3]
+                     ]
+             },
+            {
+             :des "Global Emacs Keybindings"
+             :rules [          
+                     ;; [:condi :!ex ["escape-mode" 0]]
+                     [:condi :!ex]
+                     [:!C#SOPb      [:left_arrow          ["escape-mode" 0]]] ;; C-b
+                     [:!C#SOPf      [:right_arrow         ["escape-mode" 0]]] ;; C-f
+                     [:!C#SOPp      [:up_arrow            ["escape-mode" 0]]] ;; C-p
+                     [:!C#SOPn      [:down_arrow          ["escape-mode" 0]]] ;; M-n
+                     [:!O#SPb       [:!Oleft_arrow        ["escape-mode" 0]]] ;; M-b
+                     [:!O#SPf       [:!Oright_arrow       ["escape-mode" 0]]] ;; M-f
+                     [:!C#SOPa      [:home                ["escape-mode" 0]]] ;; C-a
+                     [:!C#SOPe      [:end                 ["escape-mode" 0]]] ;; C-e
+                     [:!C#SOPd      [:delete_forward      ["escape-mode" 0]]] ;; C-d
+                     [:!C#SOPh      [:delete_or_backspace ["escape-mode" 0]]] ;; C-h
+                     [:!C#SOPg      [:escape              ["escape-mode" 0]]] ;; C-g
+                     [:!C#SOPm      [:return_or_enter     ["escape-mode" 0]]] ;; C-m
+                     [:!C#SOPv      [:!Odown_arrow        ["escape-mode" 0]]] ;; C-v
+                     [:!O#STPv      [:!Oup_arrow          ["escape-mode" 0]]] ;; M-v
+                     [:!C#SOPw      [:!Cx                 ["escape-mode" 0]]] ;; C-w
+                     [:!O#STPw      [:!Cc                 ["escape-mode" 0]]] ;; M-w
+                     [:!C#SOPy      [:!Cv                 ["escape-mode" 0]]] ;; C-y
+                     [:!Ck          [:!Tk                 ["escape-mode" 0]]] ;; C-k 
+                     [:!O#Pd        [:!Odelete_forward    ["escape-mode" 0]]] ;; M-d
+                     [:!C#Pslash    [:!Cz                 ["escape-mode" 0]]] ;; C-/
+                     ;; [:!Cq          ["escape-mode" 1] nil {:delayed {:invoked ["escape-mode" 0]
+                     ;;                                                 :canceled ["escape-mode" 0]}
+                     ;;                                       :params {:delay 2000}}]
+
+                     ;; [:condi :!ex ["escape-mode" 1]]
+                     ;; [:!C#SOPb      [:!Cb                 ["escape-mode" 0]]] ;; C-b
+                     ;; [:!C#SOPf      [:!Cf                 ["escape-mode" 0]]] ;; C-f
+                     ;; [:!C#SOPp      [:!Cp                 ["escape-mode" 0]]] ;; C-p
+                     ;; [:!C#SOPn      [:!Cn                 ["escape-mode" 0]]] ;; M-n
+                     ;; [:!O#SPb       [:!Ob                 ["escape-mode" 0]]] ;; M-b
+                     ;; [:!O#SPf       [:!Of                 ["escape-mode" 0]]] ;; M-f
+                     ;; [:!C#SOPa      [:!Ca                 ["escape-mode" 0]]] ;; C-a
+                     ;; [:!C#SOPe      [:!Ce                 ["escape-mode" 0]]] ;; C-e
+                     ;; [:!C#SOPd      [:!Cd                 ["escape-mode" 0]]] ;; C-d
+                     ;; [:!C#SOPh      [:!Ch                 ["escape-mode" 0]]] ;; C-h
+                     ;; [:!C#SOPg      [:!Cg                 ["escape-mode" 0]]] ;; C-g
+                     ;; [:!C#SOPm      [:!Cm                 ["escape-mode" 0]]] ;; C-m
+                     ;; [:!C#SOPv      [:!Cv                 ["escape-mode" 0]]] ;; C-v
+                     ;; [:!O#STPv      [:!Ov                 ["escape-mode" 0]]] ;; M-v
+                     ;; [:!C#SOPw      [:!Cw                 ["escape-mode" 0]]] ;; C-w
+                     ;; [:!O#STPw      [:!Ow                 ["escape-mode" 0]]] ;; M-w
+                     ;; [:!C#SOPy      [:!Cy                 ["escape-mode" 0]]] ;; C-y
+                     ;; [:!Ck          [:!Ck                 ["escape-mode" 0]]] ;; C-k 
+                     ;; [:!O#Pd        [:!Od                 ["escape-mode" 0]]] ;; M-d
+                     ;; [:!C#Pslash    [:!Cslash             ["escape-mode" 0]]] ;; C-/
+                     ;; [:any          [:vk_none             ["escape-mode" 0]]]
+                     ]
+             }
+            ]
+     }
+  #+end_src

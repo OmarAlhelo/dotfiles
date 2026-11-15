@@ -1,0 +1,15 @@
+#+PROPERTY: header-args:toml :tangle .files/.config/starship.toml :mkdirp yes
+
+
+* Starship Config
+    #+begin_src toml
+      # Get editor completions based on the config schema
+      # "$schema" = 'https://starship.rs/config-schema.json'
+
+      [character]
+      success_symbol = "[](bold green) "
+      error_symbol = "[](bold red) "
+
+      [git_branch]
+      symbol=" "
+    #+end_src
