@@ -22,7 +22,7 @@
       (load bootstrap-file nil 'nomessage))
 
     ;; (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-    
+
     (straight-use-package 'use-package)
 
     (setq straight-use-package-by-default t)
@@ -49,7 +49,7 @@
       (when (memq window-system '(mac ns x neo))
         (exec-path-from-shell-initialize)))
   #+end_src
-  
+
   Remap Mac keyboard keys for Emacs (I use this on top of *Goku* global keyword remaps)
   #+begin_src emacs-lisp
     (when (eq system-type 'darwin)
@@ -90,7 +90,7 @@
     (setq read-process-output-max (* 1 1024 1024)) ;; 1MB (default 4KB)
   #+end_src
 
-  
+
 * Text Editing Config
 ** Basic Config
    #+begin_src emacs-lisp
@@ -169,7 +169,7 @@
 ** Basic UI/UX
    #+begin_src emacs-lisp
      (use-package emacs
-       :straight (:type built-in)       
+       :straight (:type built-in)
        :custom
        (visible-bell t)
        (inhibit-startup-message t) ;; Skip welcome buffer
@@ -217,7 +217,7 @@
 
      ;; 2. MOUSE & TRACKPAD FINE-TUNING
      ;; Makes the mouse wheel scroll smoothly instead of jumping by chunks
-                     
+
 
      ;; 3. CURSOR MOVEMENT & JUMP PREVENTION
      ;; Forces Emacs to scroll line-by-line when the cursor hits the screen edges
@@ -293,15 +293,15 @@
 ** Modeline
    #+begin_src emacs-lisp
      (use-package lambda-line
-       :straight (:type git :host github :repo "lambda-emacs/lambda-line") 
+       :straight (:type git :host github :repo "lambda-emacs/lambda-line")
        :custom
        (lambda-line-icon-time t) ;; requires ClockFace font (see below)
        (lambda-line-clockface-update-fontset "ClockFaceRect") ;; set clock icon
-       (lambda-line-position 'bottom) ;; Set position of status-line 
+       (lambda-line-position 'bottom) ;; Set position of status-line
        (lambda-line-abbrev t) ;; abbreviate major modes
        (lambda-line-hspace "  ")  ;; add some cushion
        (lambda-line-prefix t) ;; use a prefix symbol
-       (lambda-line-prefix-padding nil) ;; no extra space for prefix 
+       (lambda-line-prefix-padding nil) ;; no extra space for prefix
        (lambda-line-status-invert nil)  ;; no invert colors
        (lambda-line-gui-ro-symbol  " 󰿨") ;; symbols
        (lambda-line-gui-mod-symbol " 󰌺")
@@ -314,7 +314,7 @@
        ;; (lambda-line ((t (:inherit mode-line :font "FontAwesome"))))
        (lambda-line ((t (:inherit mode-line))))
        :config
-       ;; activate lambda-line 
+       ;; activate lambda-line
        (lambda-line-mode))
    #+end_src
 ** Doc Pages
@@ -336,7 +336,7 @@
 
 * Terminal
 ** Ghostel
-   #+begin_src emacs-lisp 
+   #+begin_src emacs-lisp
      (use-package ghostel
        :straight (:host github :repo "dakra/ghostel")
        :bind
@@ -390,51 +390,51 @@
 
 * Version Control
 ** Magit
-  #+begin_src emacs-lisp    
-    (use-package magit
-      :ensure t
-      :bind (("C-x g"   . magit-status)
-             ("C-x M-g" . magit-dispatch)
-             ("C-c f g" . magit-file-dispatch))
-      :custom
-      ;; homebrew git is faster than /usr/bin/git
-      (magit-git-executable "/opt/homebrew/bin/git")      
-      ;; (magit-disabled-section-inserters '(magit-insert-unpushed-to-upstream-or-recent
-      ;;                                     magit-insert-unpulled-from-upstream
-      ;;                                     magit-insert-unpushed-to-pushremote
-      ;;                                     magit-insert-unpulled-from-pushremote
-      ;;                                     magit-insert-tags-header))
-      ;; Display magit status buffer in full screen or dedicated window
-      (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
-      
-      ;; Save modified file buffers before opening magit without prompting
-      (magit-save-repository-buffers 'dontask)
-      
-      ;; Highlight commit summary when it exceeds 50 characters
-      (git-commit-summary-max-length 50)
-      
-      ;; Automatically turn on auto-fill (line wrapping) for commit messages
-      (git-commit-style-convention-checks '(summary-max-length overlong-summary-line)))
+   #+begin_src emacs-lisp
+     (use-package magit
+       :ensure t
+       :bind (("C-x g"   . magit-status)
+              ("C-x M-g" . magit-dispatch)
+              ("C-c f g" . magit-file-dispatch))
+       :custom
+       ;; homebrew git is faster than /usr/bin/git
+       (magit-git-executable "/opt/homebrew/bin/git")
+       ;; (magit-disabled-section-inserters '(magit-insert-unpushed-to-upstream-or-recent
+       ;;                                     magit-insert-unpulled-from-upstream
+       ;;                                     magit-insert-unpushed-to-pushremote
+       ;;                                     magit-insert-unpulled-from-pushremote
+       ;;                                     magit-insert-tags-header))
+       ;; Display magit status buffer in full screen or dedicated window
+       (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
 
-    ;; :config
-    ;; ;; Optional: automatically refresh status buffer on file save
-    ;; (add-hook 'after-save-hook 'magit-after-save-refresh-status t))
+       ;; Save modified file buffers before opening magit without prompting
+       (magit-save-repository-buffers 'dontask)
 
-    ;; (use-package transient-posframe
-    ;;   :custom
-    ;;   (transient-posframe-parameters '((left-fringe . 8) (right-fringe . 8)))
-    ;;   :config
-    ;;   (transient-posframe-mode))
-  #+end_src
+       ;; Highlight commit summary when it exceeds 50 characters
+       (git-commit-summary-max-length 50)
 
-  #+RESULTS:
-  : magit-file-dispatch
+       ;; Automatically turn on auto-fill (line wrapping) for commit messages
+       (git-commit-style-convention-checks '(summary-max-length overlong-summary-line)))
+
+     ;; :config
+     ;; ;; Optional: automatically refresh status buffer on file save
+     ;; (add-hook 'after-save-hook 'magit-after-save-refresh-status t))
+
+     ;; (use-package transient-posframe
+     ;;   :custom
+     ;;   (transient-posframe-parameters '((left-fringe . 8) (right-fringe . 8)))
+     ;;   :config
+     ;;   (transient-posframe-mode))
+   #+end_src
+
+   #+RESULTS:
+   : magit-file-dispatch
 
 ** Project
    #+begin_src emacs-lisp
      (use-package project
        :straight (:type built-in))
-   #+end_src   
+   #+end_src
 ** Forge
    #+begin_src emacs-lisp
      (use-package forge
@@ -442,8 +442,8 @@
        :bind
        ("C-c g b" . forge-browse-remote)
        ("C-c g w" . forge-copy-url-at-point-as-kill))
-   #+end_src   
-   
+   #+end_src
+
 ** Git Timemachine
    #+begin_src emacs-lisp
      (use-package git-timemachine)
@@ -471,7 +471,7 @@
        ("C-c g g" . browse-at-remote))
      ;; (use-package code-review) TODO :: pin (package! closql :pin "0a7226331ff1f96142199915c0ac7940bac4afdd")
    #+end_src
-   
+
 * Programming
   #+begin_src emacs-lisp
     (use-package prog-mode
@@ -504,13 +504,13 @@
      (use-package eglot
        :preface
        (defun kav/eglot-format-buffer-safe ()
-          "Format with eglot, but never block saving if the server is unavailable."
-          (when (eglot-managed-p)
-            (condition-case err
-                (eglot-format)
-              (error (message "eglot-format skipped: %s" (error-message-string err))))))
+         "Format with eglot, but never block saving if the server is unavailable."
+         (when (eglot-managed-p)
+           (condition-case err
+               (eglot-format)
+             (error (message "eglot-format skipped: %s" (error-message-string err))))))
        (defun kav/eglot-format-on-save ()
-          (add-hook 'before-save-hook #'kav/eglot-format-buffer-safe nil t))
+         (add-hook 'before-save-hook #'kav/eglot-format-buffer-safe nil t))
        :custom
        (eglot-autoshutdown t)
        ;; (eglot-confirm-server-initiated-edits nil)
@@ -528,14 +528,14 @@
        :bind
        ("M-g ?" . consult-eglot-symbols)
        :commands (consult-eglot-symbols))
-   #+end_src   
+   #+end_src
 ** Treesitter
    #+begin_src emacs-lisp
      (use-package treesit-auto
        :custom
-       (treesit-auto-install 'prompt)       
+       (treesit-auto-install 'prompt)
        (treesit-font-lock-level '((go-ts-mode . 4) (python-ts-mode . 4) (t . 3)))
-       :config     
+       :config
        (defvar jf/treesit-lang-cache
          (make-hash-table :test 'equal)
          "Cache the expensive computation of treesit language availability")
@@ -560,7 +560,7 @@
 
    #+end_src
 
-** Languages   
+** Languages
 *** Nushell
     #+begin_src emacs-lisp
       (use-package nushell-ts-mode
@@ -568,7 +568,7 @@
     #+end_src
 *** Go
     #+begin_src emacs-lisp
-      (use-package go-ts-mode        
+      (use-package go-ts-mode
         :hook ((go-ts-mode . eglot-ensure)
                (go-ts-mode . kav/eglot-format-on-save)))
     #+end_src
@@ -608,7 +608,6 @@
         :hook ((python-ts-mode . eglot-ensure)
                (python-ts-mode . kav/ruff-format-on-save)))
     #+end_src
-
 * Completion System
 ** Vertico
    #+begin_src emacs-lisp
@@ -809,7 +808,7 @@
        :bind
        (("C-." . embark-act)         ;; pick some comfortable binding
         ("C-;" . embark-dwim)        ;; good alternative: M-.
-        ;; ("C-e" . embark-export)       
+        ;; ("C-e" . embark-export)
         ("C-h B" . embark-bindings)) ;; alternative for `describe-bindings'
 
        :init
@@ -856,12 +855,12 @@
        :diminish which-key-mode
        :custom (which-key-idle-delay 4)
        :config (which-key-mode))
-     
+
      (use-package which-key-posframe
        :custom
        (which-key-posframe-parameters  '((left-fringe . 8) (right-fringe . 8)))
        :config
-       (which-key-posframe-mode))  
+       (which-key-posframe-mode))
    #+end_src
 ** Corfu
    #+begin_src emacs-lisp
@@ -885,6 +884,6 @@
        :bind ("C-x C-l" . claude-code-ide-menu)
        :custom
        (claude-code-ide-terminal-backend 'ghostel))
-       ;; :config
-       ;; (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
+     ;; :config
+     ;; (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
    #+end_src
