@@ -875,6 +875,55 @@
        :init
        (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
    #+end_src
+* Org Mode
+** Basic Config
+   #+begin_src emacs-lisp
+     (use-package org
+       :straight (:type built-in) ;; use the bundled org to avoid version mismatches
+       :hook
+       (org-mode . visual-line-mode)
+       :bind
+       ("C-c a" . org-agenda)
+       ("C-c c" . org-capture)
+       ("C-c l" . org-store-link)
+       :custom
+       (org-directory "~/org")
+       (org-agenda-files (list org-directory))
+       (org-default-notes-file (expand-file-name "inbox.org" org-directory))
+       (org-startup-folded 'content)
+       (org-adapt-indentation t)
+       (org-ellipsis " …")
+       (org-hide-emphasis-markers t)
+       (org-hide-leading-stars t)
+       (org-pretty-entities t)
+       (org-auto-align-tags nil)
+       (org-tags-column 0)
+       (org-catch-invisible-edits 'show-and-error)
+       (org-special-ctrl-a/e t)
+       (org-insert-heading-respect-content t)
+       (org-log-done 'time)
+       (org-src-fontify-natively t)
+       (org-src-tab-acts-natively t)
+       (org-src-window-setup 'current-window)
+       (org-confirm-babel-evaluate nil)
+       (org-todo-keywords
+        '((sequence "TODO(t)" "ONGOING(n)" "|" "DONE(d!)")))
+       ;; agenda styling
+       (org-agenda-tags-column 0)
+       (org-agenda-block-separator ?─)
+       (org-agenda-time-grid
+        '((daily today require-timed)
+          (800 1000 1200 1400 1600 1800 2000)
+          " ┄┄┄┄┄ " "┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄"))
+       (org-agenda-current-time-string
+        "◀── now ─────────────────────────────────────────────────")
+       :config
+       ;; stops repositioning the window when you fold or unfold headings
+       (remove-hook 'org-cycle-hook #'org-cycle-optimize-window-after-visibility-change))
+   #+end_src
+
+
+
 * AI Agents
 ** Claude
    #+begin_src emacs-lisp
