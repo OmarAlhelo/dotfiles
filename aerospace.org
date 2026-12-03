@@ -201,7 +201,8 @@
      cmd-alt-ctrl-q = 'focus-monitor main'
      cmd-alt-ctrl-w = 'focus-monitor secondary'
 
-     # Move the focused window to that monitor and follow it
-     cmd-alt-ctrl-shift-q = 'move-node-to-monitor --focus-follows-window main'
-     cmd-alt-ctrl-shift-w = 'move-node-to-monitor --focus-follows-window secondary'
+     # Move the focused workspace to that monitor. A newly connected monitor gets a
+     # throwaway workspace (e.g. 11). Send a real one over to replace it.
+     cmd-alt-ctrl-shift-q = 'move-workspace-to-monitor main'
+     cmd-alt-ctrl-shift-w = 'move-workspace-to-monitor secondary'
    #+end_src
