@@ -96,10 +96,8 @@
      # Default: false
      # focus-follows-mouse.enabled = false
 
-     # Runs when the focused monitor changes. The upstream default config warps the
-     # mouse to it ('move-mouse monitor-lazy-center'), so set this explicitly to keep
-     # the mouse still. Default if omitted: []
-     on-focused-monitor-changed = []
+     # Runs when the focused monitor changes.  Default if omitted: []
+     on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
      # Runs when the focused window changes. Default: []
      # on-focus-changed = []
@@ -200,10 +198,10 @@
 
      ## Monitors
      # Monitors are numbered left to right.
-     cmd-alt-ctrl-q = 'focus-monitor 1'
-     cmd-alt-ctrl-w = 'focus-monitor 2'
+     cmd-alt-ctrl-q = 'focus-monitor main'
+     cmd-alt-ctrl-w = 'focus-monitor secondary'
 
      # Move the focused window to that monitor and follow it
-     cmd-alt-ctrl-shift-q = 'move-node-to-monitor --focus-follows-window 1'
-     cmd-alt-ctrl-shift-w = 'move-node-to-monitor --focus-follows-window 2'
+     cmd-alt-ctrl-shift-q = 'move-node-to-monitor --focus-follows-window main'
+     cmd-alt-ctrl-shift-w = 'move-node-to-monitor --focus-follows-window secondary'
    #+end_src
