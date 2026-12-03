@@ -924,6 +924,16 @@
 
 
 
+** Org Modern Block
+   #+begin_src emacs-lisp
+     (use-package org-modern-block
+       :straight (:host github :repo "OmarAlhelo/org-modern-block")
+       :hook (org-mode . org-modern-block-mode))
+   #+end_src
+
+
+   
+
 * AI Agents
 ** Claude
    #+begin_src emacs-lisp
