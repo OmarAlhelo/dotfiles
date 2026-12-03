@@ -608,6 +608,29 @@
         :hook ((python-ts-mode . eglot-ensure)
                (python-ts-mode . kav/ruff-format-on-save)))
     #+end_src
+*** Markdown
+    #+begin_src emacs-lisp
+      (use-package markdown-mode
+        :mode ("\\.md\\'" . gfm-mode)
+        :preface
+        (defun kav/markdown-toggle-view ()
+          "Toggle between editing and a read-only rendered view of this buffer."
+          (interactive)
+          (pcase major-mode
+            ('gfm-mode (gfm-view-mode))
+            ('gfm-view-mode (gfm-mode))
+            ('markdown-view-mode (markdown-mode))
+            (_ (markdown-view-mode))))
+        :bind (:map markdown-mode-map
+                    ("C-c C-v" . kav/markdown-toggle-view))
+        ;; the view modes hide markup; also render images in place
+        :hook ((gfm-view-mode markdown-view-mode) . markdown-display-inline-images)
+        :custom
+        (markdown-fontify-code-blocks-natively t)
+        (markdown-header-scaling t)
+        (markdown-max-image-size '(800 . 600)))
+    #+end_src
+
 * Completion System
 ** Vertico
    #+begin_src emacs-lisp
