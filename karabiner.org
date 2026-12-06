@@ -20,6 +20,7 @@
                           "^com\\.todesktop\\.230313mzl4w4u92$"
                           "^dev.zed.Zed$"
                     ]
+                    :chrome ["^com\\.google\\.Chrome$"]
                     }
      :main [
             {:des "Basic Remaps"
@@ -46,6 +47,30 @@
                      [:##grave_accent_and_tilde :left_command      :!cursor]
                      [:##grave_accent_and_tilde :left_control      :cursor]
                      ;; [:##non_us_backslash       :left_command :k3]
+                     ]
+             },
+            {:des "Chrome Emacs Keybindings"
+             :rules [[:condi :chrome]
+                     [:!Cs          :!Cf]           ;; C-s find
+                     [:!Cr          :!CSg]          ;; C-r find previous
+                     [:!OScomma     :!Cup_arrow]    ;; M-< top of page
+                     [:!OSperiod    :!Cdown_arrow]  ;; M-> bottom of page
+                     [:!Cv          :page_down]     ;; C-v
+                     [:!Ov          :page_up]       ;; M-v
+                     ;; C-x prefix: arms cx-mode for 1s
+                     [:!Cx          ["cx-mode" 1] nil {:delayed {:invoked ["cx-mode" 0]}
+                                                       :params {:delay 1000}}]
+
+                     [:condi :chrome :cx-mode]
+                     [:k            [:!Cw            ["cx-mode" 0]]] ;; C-x k
+                     [:b            [:!CSa           ["cx-mode" 0]]] ;; C-x b
+                     [:!Cf          [:!Cl            ["cx-mode" 0]]] ;; C-x C-f
+                     [:left_arrow   [:!COleft_arrow  ["cx-mode" 0]]] ;; C-x ←
+                     [:right_arrow  [:!COright_arrow ["cx-mode" 0]]] ;; C-x →
+                     [:u            [:!CSt           ["cx-mode" 0]]] ;; C-x u
+                     ;; C-x o: tab search, then pick its first (most recent) entry.
+                     ;; Holding ⌘⇧A for 50ms gives the popup time to open before Return.
+                     [:o            [{:key :!CSa :hold_down_ms 50} :return_or_enter ["cx-mode" 0]]]
                      ]
              },
             {
