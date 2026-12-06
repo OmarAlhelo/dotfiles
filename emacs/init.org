@@ -944,9 +944,6 @@
        ;; stops repositioning the window when you fold or unfold headings
        (remove-hook 'org-cycle-hook #'org-cycle-optimize-window-after-visibility-change))
    #+end_src
-
-
-
 ** Org Modern Block
    #+begin_src emacs-lisp
      (use-package org-modern-block
@@ -958,14 +955,19 @@
    
 
 * AI Agents
-** Claude
+** Agent Shell
+   Requires the ACP adapter: ~npm install -g @agentclientprotocol/claude-agent-acp~
    #+begin_src emacs-lisp
-     (use-package claude-code-ide
-       :straight (:type git :host github :repo "manzaltu/claude-code-ide.el")
-       :bind ("C-x l" . claude-code-ide)
-       :bind ("C-x C-l" . claude-code-ide-menu)
-       :custom
-       (claude-code-ide-terminal-backend 'ghostel))
-     ;; :config
-     ;; (claude-code-ide-emacs-tools-setup)) ; Optionally enable Emacs MCP tools
+     (use-package agent-shell
+       :straight (:host github :repo "xenodium/agent-shell")
+       :bind (("C-x l" . agent-shell)
+              ("C-x C-l" . agent-shell-help-menu))
+       :config
+       ;; These call agent-shell functions, so they must run after the package loads
+       (setq agent-shell-anthropic-authentication
+             (agent-shell-anthropic-make-authentication :login t)
+             agent-shell-anthropic-claude-environment
+             (agent-shell-make-environment-variables :inherit-env t)
+             agent-shell-preferred-agent-config
+             (agent-shell-anthropic-make-claude-code-config)))
    #+end_src
