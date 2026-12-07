@@ -257,7 +257,7 @@
 
      (use-package catppuccin-theme
        :custom
-       (catppuccin-flavor 'frappe) ;; frappe, latte, macchiato, mocha (cal catppuccin-reload after change)
+       (catppuccin-flavor 'macchiato) ;; frappe, latte, macchiato, mocha (call catppuccin-reload after change)
        :config
        (load-theme 'catppuccin t))
 
