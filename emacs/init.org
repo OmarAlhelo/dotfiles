@@ -949,3 +949,17 @@
              agent-shell-preferred-agent-config
              (agent-shell-anthropic-make-claude-code-config)))
    #+end_src
+** Agent UI
+   Canvas under each agent-shell session for progress, tables, charts, diffs and questions
+   Optional extras: ~mmdc~ (Mermaid), ~rsvg-convert~ (PDF export). Run ~M-x agent-ui-doctor~ to check
+   #+begin_src emacs-lisp
+     (use-package agent-ui
+       :vc (:url "https://github.com/smyrgeorge/agent-ui")
+       :after agent-shell
+       :config
+       ;; Its CLI talks to Emacs through emacsclient, so a server must be running
+       (require 'server)
+       (unless (server-running-p)
+         (server-start))
+       (agent-ui-mode 1))
+   #+end_src
