@@ -6,26 +6,15 @@
   #+end_src
 
 * Package Management Setup
-  Bootstrapping ~straight.el~
+  Built-in ~package.el~ with MELPA; packages not on MELPA come from git via ~:vc~
   #+begin_src emacs-lisp
-    (defvar bootstrap-version)
-    (let ((bootstrap-file
-           (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
-          (bootstrap-version 6))
-      (unless (file-exists-p bootstrap-file)
-        (with-current-buffer
-            (url-retrieve-synchronously
-             "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
-             'silent 'inhibit-cookies)
-          (goto-char (point-max))
-          (eval-print-last-sexp)))
-      (load bootstrap-file nil 'nomessage))
+    (require 'package)
+    (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 
-    ;; (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-
-    (straight-use-package 'use-package)
-
-    (setq straight-use-package-by-default t)
+    ;; use-package is built in since Emacs 29
+    (setq use-package-always-ensure t
+          ;; :vc packages track the latest commit instead of the latest tag
+          use-package-vc-prefer-newest t)
 
     (when init-file-debug
       (setq use-package-verbose t
@@ -95,7 +84,7 @@
 ** Basic Config
    #+begin_src emacs-lisp
      (use-package emacs
-       :straight (:type built-in)
+       :ensure nil
        :custom
        (tab-width 8)          ;; [Buffer Local]
        (indent-tabs-mode nil) ;; Disable <tab> inserts
@@ -169,7 +158,7 @@
 ** Basic UI/UX
    #+begin_src emacs-lisp
      (use-package emacs
-       :straight (:type built-in)
+       :ensure nil
        :custom
        (visible-bell t)
        (inhibit-startup-message t) ;; Skip welcome buffer
@@ -293,7 +282,7 @@
 ** Modeline
    #+begin_src emacs-lisp
      (use-package lambda-line
-       :straight (:type git :host github :repo "lambda-emacs/lambda-line")
+       :vc (:url "https://github.com/lambda-emacs/lambda-line")
        :custom
        (lambda-line-icon-time t) ;; requires ClockFace font (see below)
        (lambda-line-clockface-update-fontset "ClockFaceRect") ;; set clock icon
@@ -338,7 +327,6 @@
 ** Ghostel
    #+begin_src emacs-lisp
      (use-package ghostel
-       :straight (:host github :repo "dakra/ghostel")
        :bind
        (:map project-prefix-map
              ("t" . ghostel-project)))
@@ -348,7 +336,7 @@
 ** Dired
    #+begin_src emacs-lisp
      (use-package dired
-       :straight (:type built-in)
+       :ensure nil
        :custom
        (dired-dwim-target t)                        ;; Copy/rename to the other visible dired window
        (dired-kill-when-opening-new-dired-buffer t) ;; Don't pile up a buffer per directory
@@ -433,7 +421,7 @@
 ** Project
    #+begin_src emacs-lisp
      (use-package project
-       :straight (:type built-in))
+       :ensure nil)
    #+end_src
 ** Forge
    #+begin_src emacs-lisp
@@ -452,7 +440,7 @@
    #+begin_src emacs-lisp
      ;; too slow
      ;; (use-package magit-difftastic
-     ;;   :straight (:host github :repo "rschmukler/magit-difftastic")
+     ;;   :vc (:url "https://github.com/rschmukler/magit-difftastic")
      ;;   :after magit
      ;;   :config
      ;;   (magit-difftastic-mode +1))
@@ -461,11 +449,7 @@
 ** COMMENT Remote Serve Integration
    #+begin_src emacs-lisp
      (use-package browse-at-remote
-       :straight (browse-at-remote
-                  :type git
-                  :host github
-                  :repo "rmuslimov/browse-at-remote"
-                  :fork (:host github :repo "akirak/browse-at-remote"))
+       :vc (:url "https://github.com/akirak/browse-at-remote") ;; fork of rmuslimov/browse-at-remote
        :bind
        ("C-c g k" . browse-at-remote-kill)
        ("C-c g g" . browse-at-remote))
@@ -475,7 +459,7 @@
 * Programming
   #+begin_src emacs-lisp
     (use-package prog-mode
-      :straight (:type built-in)
+      :ensure nil
       :hook
       (prog-mode . display-line-numbers-mode)
       (prog-mode . column-number-mode)    ;; Display column number in the modeline
@@ -487,7 +471,7 @@
       (prog-mode . show-paren-mode))
 
     (use-package conf-mode
-      :straight (:type built-in)
+      :ensure nil
       :hook
       (conf-mode . display-line-numbers-mode)
       (conf-mode . column-number-mode)    ;; Display column number in the modeline
@@ -523,7 +507,6 @@
        (fset #'jsonrpc--log-event #'ignore))
 
      (use-package consult-eglot
-       :straight (:host github :repo "mohkale/consult-eglot")
        :after eglot
        :bind
        ("M-g ?" . consult-eglot-symbols)
@@ -569,17 +552,14 @@
 *** Go
     #+begin_src emacs-lisp
       (use-package go-ts-mode
+        :ensure nil
         :hook ((go-ts-mode . eglot-ensure)
                (go-ts-mode . kav/eglot-format-on-save)))
     #+end_src
 *** Python
     #+begin_src emacs-lisp
       (use-package auto-virtualenv
-        :straight (auto-virtualenv
-                   :type git
-                   :host github
-                   :repo "marcwebbie/auto-virtualenv"
-                   :fork (:host github :repo "linj-fork/auto-virtualenv")) ;; Fix build bug
+        :vc (:url "https://github.com/linj-fork/auto-virtualenv") ;; fork of marcwebbie/auto-virtualenv: fixes build bug
         :custom
         (auto-virtualenv-verbose t)
         (auto-virtualenv-reload-lsp t)
@@ -587,7 +567,7 @@
         (auto-virtualenv-setup))
 
       (use-package python-ts-mode
-        :straight (:type built-in)
+        :ensure nil
         :mode "\\.py\\'"
         :preface
         (defun kav/ruff-format-buffer-safe ()
@@ -635,7 +615,6 @@
 ** Vertico
    #+begin_src emacs-lisp
      (use-package vertico
-       :straight (:files (:defaults "extensions/*")) ;; load all extensions
        :bind (:map vertico-map
                    ("<backspace>" . vertico-directory-delete-char)
                    ("C-<backspace>" . vertico-directory-delete-word)
@@ -902,7 +881,7 @@
 ** Basic Config
    #+begin_src emacs-lisp
      (use-package org
-       :straight (:type built-in) ;; use the bundled org to avoid version mismatches
+       :ensure nil ;; use the bundled org to avoid version mismatches
        :hook
        (org-mode . visual-line-mode)
        :bind
@@ -947,7 +926,7 @@
 ** Org Modern Block
    #+begin_src emacs-lisp
      (use-package org-modern-block
-       :straight (:host github :repo "OmarAlhelo/org-modern-block")
+       :vc (:url "https://github.com/OmarAlhelo/org-modern-block")
        :hook (org-mode . org-modern-block-mode))
    #+end_src
 
@@ -959,7 +938,6 @@
    Requires the ACP adapter: ~npm install -g @agentclientprotocol/claude-agent-acp~
    #+begin_src emacs-lisp
      (use-package agent-shell
-       :straight (:host github :repo "xenodium/agent-shell")
        :bind (("C-x l" . agent-shell)
               ("C-x C-l" . agent-shell-help-menu))
        :config
