@@ -256,9 +256,19 @@
      ;;   )
 
      (use-package catppuccin-theme
+       :preface
+       (defun kav/catppuccin-face-overrides (theme)
+         "Adjust a few of catppuccin's own face specs, using the current flavor's palette.
+     Runs every time the theme is enabled, so overrides survive `catppuccin-reload'."
+         (when (eq theme 'catppuccin)
+           (custom-theme-set-faces
+            'catppuccin
+            ;; catppuccin gives the border the same colour as the body, hiding it
+            `(eldoc-box-border ((t (:background ,(catppuccin-color 'surface2))))))))
        :custom
        (catppuccin-flavor 'macchiato) ;; frappe, latte, macchiato, mocha (call catppuccin-reload after change)
        :config
+       (add-hook 'enable-theme-functions #'kav/catppuccin-face-overrides)
        (load-theme 'catppuccin t))
 
 
