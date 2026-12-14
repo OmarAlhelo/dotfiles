@@ -267,14 +267,31 @@
 
      (use-package catppuccin-theme
        :preface
+       (require 'cl-lib)
+       (defvar kav/catppuccin-faces
+         '(;; catppuccin gives the border the same colour as the body, hiding it
+           (eldoc-box-border            :background surface2)
+           ;; spiceline picks its own colors from the theme. To choose one instead, e.g.:
+           ;; (spiceline-primary        :background surface1 :foreground text)
+           )
+         "Faces to adjust in catppuccin, with colors given by their palette names.")
+
+       (defun kav/catppuccin-attributes (attributes)
+         "Replace the palette names in the face ATTRIBUTES with their colors."
+         (cl-loop for (key value) on attributes by #'cddr
+                  append (list key
+                               (cond ((memq key '(:background :foreground :color))
+                                      (catppuccin-color value))
+                                     ((eq key :box) (kav/catppuccin-attributes value))
+                                     (t value)))))
+
        (defun kav/catppuccin-face-overrides (theme)
-         "Adjust a few of catppuccin's own face specs, using the current flavor's palette.
-     Runs every time the theme is enabled, so overrides survive `catppuccin-reload'."
+         "Apply `kav/catppuccin-faces' when THEME is catppuccin.
+       Runs every time the theme is enabled, so they survive `catppuccin-reload'."
          (when (eq theme 'catppuccin)
-           (custom-theme-set-faces
-            'catppuccin
-            ;; catppuccin gives the border the same colour as the body, hiding it
-            `(eldoc-box-border ((t (:background ,(catppuccin-color 'surface2))))))))
+           (apply #'custom-theme-set-faces 'catppuccin
+                  (cl-loop for (face . attributes) in kav/catppuccin-faces
+                           collect `(,face ((t ,(kav/catppuccin-attributes attributes))))))))
        :custom
        (catppuccin-flavor 'macchiato) ;; frappe, latte, macchiato, mocha (call catppuccin-reload after change)
        :config
@@ -307,30 +324,27 @@
    #+end_src
 ** Modeline
    #+begin_src emacs-lisp
-     (use-package lambda-line
-       :vc (:url "https://github.com/lambda-emacs/lambda-line")
+     (use-package spiceline
+       :vc (:url "https://github.com/OmarAlhelo/spiceline")
        :custom
-       (lambda-line-icon-time t) ;; requires ClockFace font (see below)
-       (lambda-line-clockface-update-fontset "ClockFaceRect") ;; set clock icon
-       (lambda-line-position 'bottom) ;; Set position of status-line
-       (lambda-line-abbrev t) ;; abbreviate major modes
-       (lambda-line-hspace "  ")  ;; add some cushion
-       (lambda-line-prefix t) ;; use a prefix symbol
-       (lambda-line-prefix-padding nil) ;; no extra space for prefix
-       (lambda-line-status-invert nil)  ;; no invert colors
-       (lambda-line-gui-ro-symbol  " 󰿨") ;; symbols
-       (lambda-line-gui-mod-symbol " 󰌺")
-       (lambda-line-gui-rw-symbol  " 󰌹")
-       (lambda-line-space-top 0)  ;; padding on top and bottom of line
-       (lambda-line-vc-symbol "  ")
-       (lambda-line-space-bottom 0)
-       (lambda-line-symbol-position 0) ;; adjust the vertical placement of symbol
-       :custom-face
-       ;; (lambda-line ((t (:inherit mode-line :font "FontAwesome"))))
-       (lambda-line ((t (:inherit mode-line))))
+       ;; Main color, taken from the text color of a face: this one is peach in catppuccin.
+       ;; Others: font-lock-keyword-face, font-lock-string-face, or a color like "#f5a97f"
+       (spiceline-accent-color 'font-lock-constant-face)
+       ;; 1px border, 2px taller in total. t picks the color from the theme; it can also
+       ;; be a color or a face (e.g. font-lock-constant-face for a bolder one), or nil
+       (spiceline-border-color t)
+       (spiceline-separator 'wave)
+       (spiceline-height 1.1)
+       ;; Chain icons of spaceline-all-the-icons; Nerd Fonts only has a slashed chain.
+       ;; Needs the fonts from M-x all-the-icons-install-fonts
+       (spiceline-icons
+        `((saved    . ,(all-the-icons-faicon "link" :height 1.0 :v-adjust -0.1))
+          (modified . ,(all-the-icons-faicon "chain-broken" :height 1.0 :v-adjust -0.1))
+          (vc       . "nf-dev-git_branch")
+          (added    . "+")
+          (removed  . "-")))
        :config
-       ;; activate lambda-line
-       (lambda-line-mode))
+       (spiceline-mode 1))
    #+end_src
 ** Doc Pages
    #+begin_src emacs-lisp
@@ -564,11 +578,8 @@
              (alist-get 'right-fringe eldoc-box-frame-parameters) 10
              (alist-get 'internal-border-width eldoc-box-frame-parameters) 2
              (alist-get 'alpha-background eldoc-box-frame-parameters) 1.0))
-       
-   #+end_src
 
-   #+RESULTS:
-   : t
+   #+end_src
 
 ** Treesitter
    #+begin_src emacs-lisp
