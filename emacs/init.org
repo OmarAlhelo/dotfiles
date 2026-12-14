@@ -599,18 +599,44 @@
     #+end_src
 *** Python
     #+begin_src emacs-lisp
-      (use-package auto-virtualenv
-        :vc (:url "https://github.com/linj-fork/auto-virtualenv") ;; fork of marcwebbie/auto-virtualenv: fixes build bug
-        :custom
-        (auto-virtualenv-verbose t)
-        (auto-virtualenv-reload-lsp t)
-        :config
-        (auto-virtualenv-setup))
-
       (use-package python-ts-mode
         :ensure nil
         :mode "\\.py\\'"
         :preface
+        ;; Use the project's .venv (e.g. made by uv), per buffer: programs started from
+        ;; a Python buffer (eglot's ty, ruff, compile, run-python) run inside the venv,
+        ;; and buffers of different projects each keep their own.
+        (defvar-local kav/python-venv nil
+          "The .venv directory this buffer uses, or nil.")
+
+        (defun kav/python-venv-find ()
+          "Return the nearest .venv directory above this buffer's file, or nil."
+          (unless (file-remote-p default-directory)
+            (when-let* ((root (locate-dominating-file
+                               default-directory
+                               (lambda (dir)
+                                 (file-executable-p (expand-file-name ".venv/bin/python" dir))))))
+              (file-name-as-directory (expand-file-name ".venv" root)))))
+
+        (defun kav/python-venv-activate ()
+          "Make this buffer, and the programs it starts, use its project's .venv."
+          (interactive)
+          (when-let* ((venv (kav/python-venv-find))
+                      (bin (expand-file-name "bin" venv)))
+            ;; Buffer-local copies: the rest of Emacs keeps its own environment
+            (setq-local process-environment (copy-sequence (default-value 'process-environment)))
+            (setenv "VIRTUAL_ENV" (directory-file-name venv))
+            (setenv "PATH" (concat bin path-separator (getenv "PATH")))
+            (setenv "PYTHONHOME" nil)
+            (setq-local exec-path (cons bin (default-value 'exec-path))
+                        python-shell-virtualenv-root venv
+                        kav/python-venv venv)
+            (when (called-interactively-p 'interactive)
+              ;; e.g. after `uv sync' made the venv: restart the server inside it
+              (when (and (fboundp 'eglot-managed-p) (eglot-managed-p))
+                (eglot-reconnect (eglot-current-server)))
+              (message "Using %s" (abbreviate-file-name venv)))))
+
         (defun kav/ruff-format-buffer-safe ()
           "Format with ruff, but never block saving if it fails."
           (let ((output (generate-new-buffer " *ruff-format*"))
@@ -626,6 +652,9 @@
               (kill-buffer output))))
         (defun kav/ruff-format-on-save ()
           (add-hook 'before-save-hook #'kav/ruff-format-buffer-safe nil t))
+        :init
+        ;; Depth -90: activate before eglot-ensure starts the language server
+        (add-hook 'python-base-mode-hook #'kav/python-venv-activate -90)
         :hook ((python-ts-mode . eglot-ensure)
                (python-ts-mode . kav/ruff-format-on-save)))
     #+end_src
