@@ -226,21 +226,31 @@
    #+end_src
 ** Fonts
    #+begin_src emacs-lisp
-     ;; RecMonoLinear Nerd Font
-     ;; RecMonoSmCasual Nerd Font
-     ;; (set-face-attribute 'default nil :font "CaskaydiaCove Nerd Font" :height 150)
-     ;; (set-face-attribute 'default nil :font "FiraCode Nerd Font" :height 145)
-     ;; (set-face-attribute 'default nil :font "RecMonoLinear Nerd Font" :height 145)
-     ;; (set-face-attribute 'default nil :font "UbuntuMono Nerd Font" :height 170)
-     (set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 150)
-     (set-face-attribute 'fixed-pitch nil :font "JetBrainsMono Nerd Font" :height 1.0)
-     (set-face-attribute 'variable-pitch nil :font "JetBrainsMono Nerd Font" :height 1.0)
-     (use-package nerd-icons)
-     (use-package all-the-icons)
+      ;; RecMonoLinear Nerd Font
+      ;; RecMonoSmCasual Nerd Font
+      ;; (set-face-attribute 'default nil :font "CaskaydiaCove Nerd Font" :height 150)
+      ;; (set-face-attribute 'default nil :font "FiraCode Nerd Font" :height 145)
+      ;; (set-face-attribute 'default nil :font "RecMonoLinear Nerd Font" :height 145)
+      ;; (set-face-attribute 'default nil :font "UbuntuMono Nerd Font" :height 170)
 
-     ;; :custom
-     ;; ;; This's default and is recommendend. To install the font, (M-x nerd-icons-install-fonts)
-     ;; (nerd-icons-font-family "Symbols Nerd Font Mono")) ;;
+      ;; (set-face-attribute 'default nil :font "JetBrainsMono Nerd Font" :height 150)
+      ;; (set-face-attribute 'fixed-pitch nil :font "JetBrainsMono Nerd Font" :height 1.0)
+      ;; (set-face-attribute 'variable-pitch nil :font "JetBrainsMono Nerd Font" :height 1.0)
+
+      (set-face-attribute 'default nil :family "MonaspiceAr Nerd Font" :height 150)
+      (set-face-attribute 'fixed-pitch nil :font "MonaspiceAr Nerd Font" :height 1.0)
+      (set-face-attribute 'variable-pitch nil :font "MonaspiceRn Nerd Font" :height 1.0)
+      ;; Enable texture healing for letter runs (for MonaSpace/MonaSpice fonts)
+      (let ((rule '(["[a-zA-Z]\\{2,32\\}" 0 font-shape-gstring])))
+        (dolist (char (append (number-sequence ?a ?z)
+                         (number-sequence ?A ?Z)))
+     (set-char-table-range (default-value 'composition-function-table) char rule)))
+
+      (use-package nerd-icons)
+      (use-package all-the-icons)
+      ;; :custom
+      ;; ;; This's default and is recommendend. To install the font, (M-x nerd-icons-install-fonts)
+      ;; (nerd-icons-font-family "Symbols Nerd Font Mono")) ;;
    #+end_src
 ** Themes
    #+begin_src emacs-lisp
