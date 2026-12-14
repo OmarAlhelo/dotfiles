@@ -102,9 +102,12 @@
        :bind
        ("<f5>" . revert-buffer)
        ("<escape>" . keyboard-escape-quit)
-       ("C-;"  . delete-backward-char) ;; Todo : change to an xmodmap config
        ;; ("C-h"  . help-map) ;; Todo : change to an xmodmap config
-       ("C-z"  . nil))
+       ("C-z"  . nil)
+       :config
+       (recentf-mode) ;; keep history of recent closed files
+       (add-to-list 'recentf-exclude no-littering-var-directory)
+       (add-to-list 'recentf-exclude no-littering-etc-directory))
    #+end_src
 ** Advanced Config
    #+begin_src emacs-lisp
@@ -166,10 +169,11 @@
        ;; Skip warning on images/videos
        (large-file-warning-threshold nil)
        ;; Keyboard Scrolling
-       ;; (scroll-step 1) ;; keyboard scroll one line at a time
+       (scroll-step 1)                     ;; keyboard scroll one line at a time
        ;; (scroll-margin 3)                   ;; Starts scrolling 3 lines before the cursor hits the edge
        (scroll-conservatively 1000)        ;; Effectively disables automatic cursor centering when scrolling
        (scroll-preserve-screen-position t) ;; C/M-v will return the cursor to the previous scrolling position.
+       (auto-window-vscroll nil)           ;; Prevents recentering jumps on tall lines
        ;; ;; Mouse Scrolling
        (mouse-wheel-flip-direction 't)
        (mouse-wheel-follow-mouse 't)
@@ -185,10 +189,10 @@
        (fast-but-imprecise-scrolling t)
        ;; repeate mode
        (repeat-exit-key (kbd "C-g"))
+       (use-short-answers t) ;; y/n instead of yes/no
        :init
        (setq redisplay-skip-fontification-on-input t) ;; for performace
        (pixel-scroll-precision-mode 1)
-       (fset 'yes-or-no-p 'y-or-n-p)
        (scroll-bar-mode 0)
        (tool-bar-mode 0)
        (tooltip-mode 0)
@@ -196,33 +200,6 @@
        (repeat-mode t)
        (set-fringe-mode 10)
        (global-hl-line-mode 1))
-
-
-     ;; =============================================================================
-     ;; MODERN SMOOTH SCROLLING CONFIGURATION
-     ;; =============================================================================
-
-     ;; 1. PRECISION PIXEL SCROLLING (Emacs 29+)
-
-     ;; 2. MOUSE & TRACKPAD FINE-TUNING
-     ;; Makes the mouse wheel scroll smoothly instead of jumping by chunks
-
-
-     ;; 3. CURSOR MOVEMENT & JUMP PREVENTION
-     ;; Forces Emacs to scroll line-by-line when the cursor hits the screen edges
-     (setq scroll-step 1)
-     (setq scroll-conservatively 10000)
-
-
-     ;; 4. BUFFER CENTER STRATEGY
-     ;; Prevents aggressive half-page recentering jumps on keystrokes
-     (setq scroll-preserve-screen-position t)
-     (setq auto-window-vscroll nil)
-
-     ;; 5. PERFORMANCE OPTIMIZATIONS FOR LARGE FILES
-
-
-     ;; =============================================================================
    #+end_src
 ** Fonts
    #+begin_src emacs-lisp
@@ -531,14 +508,15 @@
          (add-hook 'before-save-hook #'kav/eglot-format-buffer-safe nil t))
        :custom
        (eglot-autoshutdown t)
+       ;; Don't log JSON-RPC events (faster)
+       (eglot-events-buffer-config '(:size 0 :format full))
        ;; (eglot-confirm-server-initiated-edits nil)
        :bind
        (:map eglot-mode-map
              ("C-c l a" . eglot-code-actions)
              ("C-c l r" . eglot-rename))
        :config
-       (add-to-list 'eglot-server-programs '((python-mode python-ts-mode) . ("ty" "server")))
-       (fset #'jsonrpc--log-event #'ignore))
+       (add-to-list 'eglot-server-programs '((python-mode python-ts-mode) . ("ty" "server"))))
 
      (use-package consult-eglot
        :after eglot
@@ -610,7 +588,7 @@
 *** Nushell
     #+begin_src emacs-lisp
       (use-package nushell-ts-mode
-        :hook ((nu-ts-mode . eglot-ensure)))
+        :hook ((nushell-ts-mode . eglot-ensure)))
     #+end_src
 *** Go
     #+begin_src emacs-lisp
@@ -708,7 +686,9 @@
 ** Orderless
    #+begin_src emacs-lisp
      (use-package orderless
-       :custom (completion-styles '(orderless))
+       :custom
+       (completion-styles '(orderless basic))
+       (completion-category-overrides '((file (styles partial-completion))))
        (orderless-matching-styles '(orderless-literal
                                     orderless-prefixes
                                     orderless-initialism
@@ -737,7 +717,6 @@
        ;; ("C-M-#" . consult-register)
        ;; Other custom bindings
        ("M-y" . consult-yank-pop)                ;; orig. yank-pop
-       ("<help> a" . consult-apropos)            ;; orig. apropos-command
        ;; M-g bindings (goto-map)
        ("M-g a" . consult-org-agenda)
        ("M-g e" . consult-compile-error)
@@ -756,7 +735,6 @@
        ("M-s r" . consult-ripgrep)
        ("M-s l" . consult-line)
        ("M-s L" . consult-line-multi)
-       ("M-s m" . consult-multi-occur)
        ("M-s k" . consult-keep-lines)
        ("M-s u" . consult-focus-lines)
        ;; Isearch integration
@@ -768,19 +746,11 @@
        ;; ("M-s L" . consult-line-multi))           ;; needed by consult-line to detect isearch
 
        :custom
-       ;; Ignore case on buffer and file names
-       (read-file-name-completion-ignore-case t)
-       (read-buffer-completion-ignore-case t)
        (xref-show-xrefs-function #'consult-xref)
        (xref-show-definitions-function #'consult-xref)
 
        :config
        (setq completion-in-region-function #'consult-completion-in-region)
-       (setq consult-project-root-function #'projectile-project-root)
-
-       (recentf-mode) ;; keep history of recent closed files
-       (add-to-list 'recentf-exclude no-littering-var-directory)
-       (add-to-list 'recentf-exclude no-littering-etc-directory)
 
        (consult-customize
         consult-buffer
@@ -910,14 +880,13 @@
    Save the minibuffer history (invoked commands) between sessions
    #+begin_src emacs-lisp
      (use-package savehist
-       :custom (history-length 30)
+       :custom (history-length 300)
        :config (savehist-mode 1))
    #+end_src
 ** Which Key
    #+begin_src emacs-lisp
      (use-package which-key
        :defer 3
-       :diminish which-key-mode
        :custom (which-key-idle-delay 4)
        :config (which-key-mode))
 
@@ -950,7 +919,7 @@
        :bind
        ("C-c a" . org-agenda)
        ("C-c c" . org-capture)
-       ("C-c l" . org-store-link)
+       ("C-c o l" . org-store-link)
        :custom
        (org-directory "~/org")
        (org-agenda-files (list org-directory))
