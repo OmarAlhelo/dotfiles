@@ -570,12 +570,15 @@
          ;; that when moving around via consult (and therefore preview) this
          ;; function was contributing to 75% of the CPU time.  And it was run
          ;; each time.
-         (let ((cached-value
-                (gethash lang jf/treesit-lang-cache 'miss)))
+         ;; The other argument changes the kind of value returned, so it is
+         ;; part of the key.
+         (let* ((key (cons lang rest))
+                (cached-value
+                 (gethash key jf/treesit-lang-cache 'miss)))
            (if (eq 'miss cached-value)
                (let ((value
                       (apply fn lang rest)))
-                 (puthash lang value jf/treesit-lang-cache)
+                 (puthash key value jf/treesit-lang-cache)
                  value)
              cached-value)))
        (advice-add #'treesit-language-available-p :around #'jf/treesit-language-available-p)
