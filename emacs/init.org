@@ -1013,6 +1013,15 @@
              agent-shell-preferred-agent-config
              (agent-shell-anthropic-make-claude-code-config)))
    #+end_src
+** Agent Shell Studio
+   A cleaner look for agent-shell conversations
+   #+begin_src emacs-lisp
+     (use-package agent-shell-studio
+       :vc (:url "https://github.com/OmarAlhelo/agent-shell-studio" :rev :newest)
+       :after agent-shell
+       :config
+       (agent-shell-studio-mode 1))
+   #+end_src
 ** Agent UI
    Canvas under each agent-shell session for progress, tables, charts, diffs and questions
    Optional extras: ~mmdc~ (Mermaid), ~rsvg-convert~ (PDF export). Run ~M-x agent-ui-doctor~ to check
