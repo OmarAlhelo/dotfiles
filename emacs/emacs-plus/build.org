@@ -7,11 +7,6 @@
     icon: dragon-plus
     patches:
       - frame-transparency
-      # Lets spiceline's separators be translucent too; goes after frame-transparency.
-      # Update sha256 when the file changes: shasum -a 256 <file>
-      - ns-alpha-images:
-          url: ~/Repos/dotfiles/emacs/emacs-plus/ns-alpha-images-31.patch
-          sha256: 2d122e5daffa3d0b3820b4c891369b54adcc6f719dd2ae72e6d3218e842f335d
     inject_path: true
   #+end_src
   
